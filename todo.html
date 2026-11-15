@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do Board</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1f2430;
+      --muted: #8a90a0;
+      --accent: #4c6ef5;
+      --accent-hover: #3b5bdb;
+      --danger: #e03131;
+      --border: #e4e7ec;
+
+      --todo-color: #d9480f;
+      --todo-bg: #fff4e6;
+      --progress-color: #495057;
+      --progress-bg: #f1f3f5;
+      --done-color: #2b8a3e;
+      --done-bg: #ebfbee;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 40px 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .stats {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .form input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      font-size: 15px;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.15);
+    }
+
+    .form button {
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .form button:hover {
+      background: var(--accent-hover);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 180px;
+      padding: 14px;
+      background: #eef0f4;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .column.drag-over {
+      background: rgba(76, 110, 245, 0.08);
+      border-color: var(--accent);
+    }
+
+    .column-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .column-header .dot {
+      width: 9px;
+      height: 9px;
+      flex: none;
+      border-radius: 50%;
+    }
+
+    .column-header h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .column-header .count {
+      margin-left: auto;
+      min-width: 22px;
+      padding: 1px 7px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+    }
+
+    .column[data-status="todo"] .dot { background: var(--todo-color); }
+    .column[data-status="progress"] .dot { background: var(--progress-color); }
+    .column[data-status="done"] .dot { background: var(--done-color); }
+
+    .cards {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 40px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(20, 25, 40, 0.06);
+      cursor: grab;
+      transition: box-shadow 0.15s, opacity 0.15s, transform 0.15s;
+    }
+
+    .card:hover {
+      box-shadow: 0 4px 12px rgba(20, 25, 40, 0.1);
+    }
+
+    .card.dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+      cursor: grabbing;
+    }
+
+    .card-text {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .badge:hover {
+      filter: brightness(0.95);
+    }
+
+    .badge-todo {
+      color: var(--todo-color);
+      background: var(--todo-bg);
+    }
+
+    .badge-progress {
+      color: var(--progress-color);
+      background: var(--progress-bg);
+    }
+
+    .badge-done {
+      color: var(--done-color);
+      background: var(--done-bg);
+    }
+
+    .delete {
+      flex: none;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      line-height: 1;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .delete:hover {
+      color: var(--danger);
+      background: rgba(224, 49, 49, 0.1);
+    }
+
+    .column-empty {
+      margin: 0;
+      padding: 14px 8px;
+      font-size: 13px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed #cfd4de;
+      border-radius: 9px;
+    }
+
+    @media (max-width: 760px) {
+      .board {
+        grid-template-columns: 1fr;
+      }
+
+      body {
+        padding: 24px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1>Мои задачи</h1>
+      <span class="stats" id="stats"></span>
+    </header>
+
+    <form class="form" id="todo-form" autocomplete="off">
+      <input
+        type="text"
+        id="todo-input"
+        placeholder="Что нужно сделать?"
+        aria-label="Новая задача"
+        maxlength="200"
+      />
+      <button type="submit">Добавить</button>
+    </form>
+
+    <div class="board" id="board">
+      <section class="column" data-status="todo">
+        <header class="column-header">
+          <span class="dot"></span>
+          <h2>К выполнению</h2>
+          <span class="count" data-count="todo">0</span>
+        </header>
+        <ul class="cards" data-list="todo"></ul>
+        <p class="column-empty" data-empty="todo">Перетащите задачи сюда</p>
+      </section>
+
+      <section class="column" data-status="progress">
+        <header class="column-header">
+          <span class="dot"></span>
+          <h2>В работе</h2>
+          <span class="count" data-count="progress">0</span>
+        </header>
+        <ul class="cards" data-list="progress"></ul>
+        <p class="column-empty" data-empty="progress">Перетащите задачи сюда</p>
+      </section>
+
+      <section class="column" data-status="done">
+        <header class="column-header">
+          <span class="dot"></span>
+          <h2>Готово</h2>
+          <span class="count" data-count="done">0</span>
+        </header>
+        <ul class="cards" data-list="done"></ul>
+        <p class="column-empty" data-empty="done">Перетащите задачи сюда</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "simple-todo-items";
+      var STATUSES = ["todo", "progress", "done"];
+      var STATUS_LABELS = {
+        todo: "К выполнению",
+        progress: "В работе",
+        done: "Готово"
+      };
+
+      var form = document.getElementById("todo-form");
+      var input = document.getElementById("todo-input");
+      var stats = document.getElementById("stats");
+      var columns = Array.prototype.slice.call(document.querySelectorAll(".column"));
+      var lists = {};
+      var counters = {};
+      var emptyStates = {};
+
+      STATUSES.forEach(function (status) {
+        lists[status] = document.querySelector('[data-list="' + status + '"]');
+        counters[status] = document.querySelector('[data-count="' + status + '"]');
+        emptyStates[status] = document.querySelector('[data-empty="' + status + '"]');
+      });
+
+      var todos = load();
+      var draggedId = null;
+
+      function isStatus(value) {
+        return STATUSES.indexOf(value) !== -1;
+      }
+
+      function load() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) return [];
+
+          return parsed
+            .filter(function (item) {
+              return item && typeof item.text === "string";
+            })
+            .map(function (item) {
+              return {
+                id: typeof item.id === "number" ? item.id : Date.now() + Math.random(),
+                text: item.text,
+                // миграция старых записей с полем done
+                status: isStatus(item.status)
+                  ? item.status
+                  : (item.done ? "done" : "todo")
+              };
+            });
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+        } catch (error) {
+          /* localStorage может быть недоступен — приложение продолжит работать */
+        }
+      }
+
+      function makeCard(todo) {
+        var card = document.createElement("li");
+        card.className = "card";
+        card.draggable = true;
+        card.dataset.id = String(todo.id);
+
+        var text = document.createElement("p");
+        text.className = "card-text";
+        text.textContent = todo.text;
+
+        var footer = document.createElement("div");
+        footer.className = "card-footer";
+
+        var badge = document.createElement("button");
+        badge.type = "button";
+        badge.className = "badge badge-" + todo.status;
+        badge.textContent = STATUS_LABELS[todo.status];
+        badge.title = "Нажмите, чтобы перевести на следующий этап";
+        badge.setAttribute(
+          "aria-label",
+          "Статус: " + STATUS_LABELS[todo.status] + ". Перевести на следующий этап"
+        );
+        badge.addEventListener("click", function () {
+          cycleStatus(todo.id);
+        });
+
+        var removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "delete";
+        removeButton.textContent = "\u00d7";
+        removeButton.title = "Удалить задачу";
+        removeButton.setAttribute("aria-label", "Удалить задачу");
+        removeButton.addEventListener("click", function () {
+          removeTodo(todo.id);
+        });
+
+        footer.appendChild(badge);
+        footer.appendChild(removeButton);
+        card.appendChild(text);
+        card.appendChild(footer);
+
+        card.addEventListener("dragstart", function (event) {
+          draggedId = todo.id;
+          card.classList.add("dragging");
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", String(todo.id));
+        });
+
+        card.addEventListener("dragend", function () {
+          draggedId = null;
+          card.classList.remove("dragging");
+          columns.forEach(function (column) {
+            column.classList.remove("drag-over");
+          });
+        });
+
+        return card;
+      }
+
+      function render() {
+        var counts = { todo: 0, progress: 0, done: 0 };
+
+        STATUSES.forEach(function (status) {
+          lists[status].textContent = "";
+        });
+
+        todos.forEach(function (todo) {
+          counts[todo.status] += 1;
+          lists[todo.status].appendChild(makeCard(todo));
+        });
+
+        STATUSES.forEach(function (status) {
+          counters[status].textContent = String(counts[status]);
+          emptyStates[status].hidden = counts[status] > 0;
+        });
+
+        var total = todos.length;
+        stats.textContent = total
+          ? "Готово " + counts.done + " из " + total
+          : "Задач пока нет";
+      }
+
+      function addTodo(text) {
+        var value = text.trim();
+        if (!value) return;
+
+        todos.push({
+          id: Date.now() + Math.random(),
+          text: value,
+          status: "todo"
+        });
+
+        save();
+        render();
+      }
+
+      function removeTodo(id) {
+        todos = todos.filter(function (todo) {
+          return todo.id !== id;
+        });
+
+        save();
+        render();
+      }
+
+      function setStatus(id, status) {
+        if (!isStatus(status)) return;
+
+        var changed = false;
+        todos = todos.map(function (todo) {
+          if (todo.id === id && todo.status !== status) {
+            changed = true;
+            return { id: todo.id, text: todo.text, status: status };
+          }
+          return todo;
+        });
+
+        if (!changed) return;
+
+        save();
+        render();
+      }
+
+      function cycleStatus(id) {
+        var current = todos.filter(function (todo) {
+          return todo.id === id;
+        })[0];
+
+        if (!current) return;
+
+        var nextIndex = (STATUSES.indexOf(current.status) + 1) % STATUSES.length;
+        setStatus(id, STATUSES[nextIndex]);
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        addTodo(input.value);
+        input.value = "";
+        input.focus();
+      });
+
+      columns.forEach(function (column) {
+        var status = column.dataset.status;
+
+        column.addEventListener("dragover", function (event) {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+          column.classList.add("drag-over");
+        });
+
+        column.addEventListener("dragleave", function (event) {
+          if (!column.contains(event.relatedTarget)) {
+            column.classList.remove("drag-over");
+          }
+        });
+
+        column.addEventListener("drop", function (event) {
+          event.preventDefault();
+          column.classList.remove("drag-over");
+
+          var rawId = event.dataTransfer.getData("text/plain");
+          var id = rawId ? Number(rawId) : draggedId;
+          draggedId = null;
+
+          if (typeof id !== "number" || isNaN(id)) return;
+
+          setStatus(id, status);
+        });
+      });
+
+      render();
+      input.focus();
+    })();
+  </script>
+</body>
+</html>
