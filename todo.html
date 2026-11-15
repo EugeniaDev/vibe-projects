@@ -6,21 +6,38 @@
   <title>To-Do Board</title>
   <style>
     :root {
-      --bg: #f4f5f7;
+      /* Единая светлая палитра */
+      --bg: #f5f6f8;
+      --panel: #ffffff;
       --card: #ffffff;
       --text: #1f2430;
-      --muted: #8a90a0;
+      --muted: #7d8595;
       --accent: #4c6ef5;
       --accent-hover: #3b5bdb;
+      --accent-soft: #eef2ff;
       --danger: #e03131;
-      --border: #e4e7ec;
+      --danger-soft: #fdecec;
+      --border: #e6e9ef;
+      --border-soft: #f0f2f6;
+
+      --priority: #e64980;
+      --priority-hover: #d6336c;
+      --priority-bg: #fff5f9;
+      --priority-border: #f5c2d8;
 
       --todo-color: #d9480f;
-      --todo-bg: #fff4e6;
-      --progress-color: #495057;
-      --progress-bg: #f1f3f5;
+      --todo-bg: #fff2e6;
+      --progress-color: #1c64d9;
+      --progress-bg: #eaf1fe;
       --done-color: #2b8a3e;
-      --done-bg: #ebfbee;
+      --done-bg: #eaf7ee;
+
+      /* Общие радиусы и тени для всех карточек и панелей */
+      --radius-lg: 14px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-card: 0 1px 2px rgba(20, 25, 40, 0.04), 0 2px 8px rgba(20, 25, 40, 0.05);
+      --shadow-card-hover: 0 4px 14px rgba(20, 25, 40, 0.1);
     }
 
     * {
@@ -28,15 +45,25 @@
     }
 
     body {
+      display: flex;
+      flex-direction: column;
       margin: 0;
       min-height: 100vh;
+      /* Нижний отступ 40px задаёт границу колонок по высоте экрана */
       padding: 40px 20px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     .app {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      width: 100%;
       max-width: 1040px;
       margin: 0 auto;
     }
@@ -103,9 +130,11 @@
 
     .board {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
-      align-items: start;
+      flex: 1;
+      /* Колонки тянутся на всю доступную высоту экрана */
+      align-items: stretch;
     }
 
     .column {
@@ -114,14 +143,15 @@
       gap: 12px;
       min-height: 180px;
       padding: 14px;
-      background: #eef0f4;
-      border: 2px solid transparent;
-      border-radius: 12px;
-      transition: background 0.15s, border-color 0.15s;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 1px 2px rgba(20, 25, 40, 0.03);
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
     }
 
     .column.drag-over {
-      background: rgba(76, 110, 245, 0.08);
+      background: var(--accent-soft);
       border-color: var(--accent);
     }
 
@@ -130,13 +160,6 @@
       align-items: center;
       gap: 8px;
       padding: 0 2px;
-    }
-
-    .column-header .dot {
-      width: 9px;
-      height: 9px;
-      flex: none;
-      border-radius: 50%;
     }
 
     .column-header h2 {
@@ -154,13 +177,10 @@
       font-weight: 600;
       text-align: center;
       color: var(--muted);
-      background: rgba(255, 255, 255, 0.85);
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
       border-radius: 999px;
     }
-
-    .column[data-status="todo"] .dot { background: var(--todo-color); }
-    .column[data-status="progress"] .dot { background: var(--progress-color); }
-    .column[data-status="done"] .dot { background: var(--done-color); }
 
     .cards {
       list-style: none;
@@ -172,21 +192,88 @@
       min-height: 40px;
     }
 
+    /* Единый базовый стиль карточки: используется и на доске, и в корзине */
     .card {
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding: 12px 13px;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      cursor: grab;
+      transition: box-shadow 0.15s, border-color 0.15s, opacity 0.15s, transform 0.15s;
+    }
+
+    /* Открытое меню карточки должно быть поверх соседних карточек. */
+    .card.menu-open {
+      z-index: 6;
+    }
+
+    .card-menu {
+      position: absolute;
+      top: 40px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 156px;
+      padding: 5px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      box-shadow: 0 2px 6px rgba(20, 25, 40, 0.06);
-      cursor: grab;
-      transition: box-shadow 0.15s, opacity 0.15s, transform 0.15s;
+      box-shadow: 0 10px 26px rgba(20, 25, 40, 0.18);
+    }
+
+    .card-menu[hidden] {
+      display: none;
+    }
+
+    .menu-item {
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .menu-item:hover {
+      color: var(--accent);
+      background: rgba(76, 110, 245, 0.08);
+    }
+
+    .menu-item.is-danger:hover {
+      color: var(--danger);
+      background: rgba(224, 49, 49, 0.1);
     }
 
     .card:hover {
-      box-shadow: 0 4px 12px rgba(20, 25, 40, 0.1);
+      box-shadow: var(--shadow-card-hover);
+      border-color: #d9dee8;
+    }
+
+    /* Важная задача отличается только акцентом, геометрия карточки общая. */
+    .card.is-important {
+      background: var(--priority-bg);
+      border-color: var(--priority-border);
+      box-shadow:
+        inset 3px 0 0 var(--priority),
+        var(--shadow-card);
+    }
+
+    .card.is-important:hover {
+      box-shadow:
+        inset 3px 0 0 var(--priority),
+        var(--shadow-card-hover);
     }
 
     .card.dragging {
@@ -196,9 +283,76 @@
     }
 
     .card-text {
+      width: 100%;
       margin: 0;
+      padding: 0;
+      font-family: inherit;
       font-size: 15px;
+      font-weight: 500;
+      line-height: 1.45;
+      text-align: left;
+      white-space: normal;
+      word-break: break-word;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      cursor: text;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .card-text:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Нередактируемый текст — карточки корзины выглядят так же, как на доске. */
+    .card-text.is-static {
+      cursor: default;
+    }
+
+    .card-text.is-static:hover {
+      color: var(--text);
+      background: transparent;
+    }
+
+    /* Сабтайтл срока выполнения под заголовком задачи. */
+    .card-deadline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: -2px 0 0;
+      font-size: 12px;
+      font-weight: 600;
       line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .card-deadline::before {
+      content: "\1F4C5";
+      font-size: 13px;
+    }
+
+    .card-deadline.is-today {
+      color: var(--todo-color);
+    }
+
+    .card-deadline.is-overdue {
+      color: var(--danger);
+    }
+
+    /* Тег задачи: единый мягкий чип, цвет задаётся инлайн через --tag-color. */
+    .card-tag {
+      align-self: flex-start;
+      max-width: 100%;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
       word-break: break-word;
     }
 
@@ -207,6 +361,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .badge {
@@ -236,6 +398,15 @@
       filter: brightness(0.95);
     }
 
+    /* Статус в карточке корзины — только отображение, без клика. */
+    .badge.is-static {
+      cursor: default;
+    }
+
+    .badge.is-static:hover {
+      filter: none;
+    }
+
     .badge-todo {
       color: var(--todo-color);
       background: var(--todo-bg);
@@ -249,6 +420,59 @@
     .badge-done {
       color: var(--done-color);
       background: var(--done-bg);
+    }
+
+    .priority {
+      flex: none;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      line-height: 1;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .priority:hover {
+      color: var(--priority);
+      background: rgba(230, 73, 128, 0.12);
+    }
+
+    .priority.is-active {
+      color: var(--priority);
+    }
+
+    .priority.is-active:hover {
+      color: var(--priority-hover);
+      background: rgba(230, 73, 128, 0.16);
+    }
+
+    .kebab {
+      flex: none;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .kebab:hover {
+      color: var(--text);
+      background: rgba(20, 25, 40, 0.08);
     }
 
     .delete {
@@ -273,23 +497,325 @@
       background: rgba(224, 49, 49, 0.1);
     }
 
-    .column-empty {
+    /* Бэклог оформлен как четвёртая колонка доски. */
+    .trash {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 180px;
+      padding: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 1px 2px rgba(20, 25, 40, 0.03);
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .trash.drag-over {
+      background: var(--priority-bg);
+      border-color: var(--priority);
+      box-shadow: 0 0 0 2px rgba(230, 73, 128, 0.25);
+    }
+
+    .trash-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .trash-header h2 {
       margin: 0;
-      padding: 14px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .trash-count {
+      min-width: 22px;
+      padding: 1px 7px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+    }
+
+    .trash-clear {
+      margin-left: auto;
+      padding: 2px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--danger);
+      background: rgba(224, 49, 49, 0.08);
+      border: 1px solid rgba(224, 49, 49, 0.3);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .trash-clear:hover:not(:disabled) {
+      background: rgba(224, 49, 49, 0.16);
+    }
+
+    .trash-clear:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .trash-empty {
+      margin: 0;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       font-size: 13px;
       text-align: center;
       color: var(--muted);
-      border: 1px dashed #cfd4de;
+      background: var(--bg);
+      border: 1px dashed #d7dce5;
+      border-radius: var(--radius-sm);
+    }
+
+    .trash-empty[hidden] {
+      display: none;
+    }
+
+    .trash-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trash-list[hidden] {
+      display: none;
+    }
+
+    /* Карточка бэклога повторяет геометрию карточки доски. */
+    .trash-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+
+    /* Открытое меню карточки бэклога должно быть поверх соседних карточек. */
+    .trash-item.menu-open {
+      z-index: 6;
+    }
+
+    /* В бэклоге кебаб стоит внизу карточки — меню раскрывается вверх. */
+    .trash-item .card-menu {
+      top: auto;
+      bottom: 46px;
+      right: 10px;
+    }
+
+    .trash-item:hover {
+      box-shadow: var(--shadow-card-hover);
+      border-color: #d9dee8;
+    }
+
+    .trash-item.is-important {
+      background: var(--priority-bg);
+      border-color: var(--priority-border);
+      box-shadow:
+        inset 3px 0 0 var(--priority),
+        var(--shadow-card);
+    }
+
+    .trash-item.is-important:hover {
+      box-shadow:
+        inset 3px 0 0 var(--priority),
+        var(--shadow-card-hover);
+    }
+
+    .column-empty {
+      margin: 0;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px dashed #d7dce5;
+      border-radius: var(--radius-sm);
+    }
+
+    .column-empty[hidden] {
+      display: none;
+    }
+
+    /* Модальное окно редактирования названия задачи. */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(20, 25, 40, 0.45);
+    }
+
+    .modal[hidden] {
+      display: none;
+    }
+
+    .modal-panel {
+      width: min(92vw, 440px);
+      padding: 20px;
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 18px 48px rgba(15, 20, 35, 0.18);
+    }
+
+    .modal-title {
+      margin: 0 0 14px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-form input {
+      width: 100%;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .modal-form input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.15);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-primary,
+    .btn-ghost {
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
       border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: var(--accent);
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      margin-right: auto;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--danger);
+      background: rgba(224, 49, 49, 0.08);
+      border: 1px solid rgba(224, 49, 49, 0.3);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-danger:hover {
+      background: rgba(224, 49, 49, 0.16);
+    }
+
+    .btn-danger[hidden] {
+      display: none;
+    }
+
+    .btn-ghost {
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg);
+    }
+
+    .tag-colors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag-color {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      transition: transform 0.12s, outline-color 0.12s;
+    }
+
+    .tag-color:hover {
+      transform: scale(1.08);
+    }
+
+    .tag-color.is-selected {
+      outline-color: var(--text);
+    }
+
+    @media (max-width: 1080px) {
+      .board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 760px) {
       .board {
         grid-template-columns: 1fr;
+        /* На мобильных колонки идут подряд и не растягиваются на экран */
+        align-items: start;
       }
 
       body {
-        padding: 24px 14px;
+        padding: 24px 14px 40px;
       }
     }
   </style>
@@ -315,35 +841,113 @@
     <div class="board" id="board">
       <section class="column" data-status="todo">
         <header class="column-header">
-          <span class="dot"></span>
-          <h2>К выполнению</h2>
+          <h2>To Do</h2>
           <span class="count" data-count="todo">0</span>
         </header>
         <ul class="cards" data-list="todo"></ul>
-        <p class="column-empty" data-empty="todo">Перетащите задачи сюда</p>
+        <div class="column-empty" data-empty="todo">
+          <span>Здесь пока нет задач</span>
+        </div>
       </section>
 
       <section class="column" data-status="progress">
         <header class="column-header">
-          <span class="dot"></span>
-          <h2>В работе</h2>
+          <h2>In Progress</h2>
           <span class="count" data-count="progress">0</span>
         </header>
         <ul class="cards" data-list="progress"></ul>
-        <p class="column-empty" data-empty="progress">Перетащите задачи сюда</p>
+        <div class="column-empty" data-empty="progress">
+          <span>Здесь пока нет задач</span>
+        </div>
       </section>
 
       <section class="column" data-status="done">
         <header class="column-header">
-          <span class="dot"></span>
-          <h2>Готово</h2>
+          <h2>Done</h2>
           <span class="count" data-count="done">0</span>
         </header>
         <ul class="cards" data-list="done"></ul>
-        <p class="column-empty" data-empty="done">Перетащите задачи сюда</p>
+        <div class="column-empty" data-empty="done">
+          <span>Здесь пока нет задач</span>
+        </div>
+      </section>
+
+      <section class="trash" id="trash" aria-label="Backlog">
+        <header class="trash-header">
+          <h2>Backlog</h2>
+          <span class="trash-count" id="trash-count">0</span>
+          <button type="button" class="trash-clear" id="trash-clear" disabled>
+            Очистить
+          </button>
+        </header>
+        <div class="trash-empty" id="trash-empty">
+          <span>Backlog is empty</span>
+        </div>
+        <ul class="trash-list" id="trash-list" hidden></ul>
       </section>
     </div>
   </main>
+
+  <div class="modal" id="edit-modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <h2 class="modal-title" id="edit-title">Название задачи</h2>
+      <form class="modal-form" id="edit-form" autocomplete="off">
+        <input
+          type="text"
+          id="edit-input"
+          maxlength="200"
+          aria-label="Название задачи"
+        />
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="edit-cancel">Отмена</button>
+          <button type="submit" class="btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="deadline-modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="deadline-title">
+      <h2 class="modal-title" id="deadline-title">Дедлайн задачи</h2>
+      <form class="modal-form" id="deadline-form" autocomplete="off">
+        <input
+          type="date"
+          id="deadline-input"
+          aria-label="Дата дедлайна"
+        />
+        <div class="modal-actions">
+          <button type="button" class="btn-danger" id="deadline-remove" hidden>
+            Удалить дедлайн
+          </button>
+          <button type="button" class="btn-ghost" id="deadline-cancel">Отмена</button>
+          <button type="submit" class="btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="tag-modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="tag-title">
+      <h2 class="modal-title" id="tag-title">Тег задачи</h2>
+      <form class="modal-form" id="tag-form" autocomplete="off">
+        <input
+          type="text"
+          id="tag-input"
+          maxlength="30"
+          placeholder="Название тега"
+          aria-label="Название тега"
+        />
+        <div class="tag-colors" id="tag-colors" role="radiogroup" aria-label="Цвет тега"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-danger" id="tag-remove" hidden>
+            Удалить тег
+          </button>
+          <button type="button" class="btn-ghost" id="tag-cancel">Отменить</button>
+          <button type="submit" class="btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -352,14 +956,38 @@
       var STORAGE_KEY = "simple-todo-items";
       var STATUSES = ["todo", "progress", "done"];
       var STATUS_LABELS = {
-        todo: "К выполнению",
-        progress: "В работе",
-        done: "Готово"
+        todo: "To Do",
+        progress: "In Progress",
+        done: "Done"
       };
+      var TAG_COLORS = [
+        "#d6336c", "#e8590c", "#e67700", "#2f9e44", "#0b7285",
+        "#1c7ed6", "#6741d9", "#9c36b5", "#495057", "#c92a2a"
+      ];
 
       var form = document.getElementById("todo-form");
       var input = document.getElementById("todo-input");
       var stats = document.getElementById("stats");
+      var trashSection = document.getElementById("trash");
+      var trashList = document.getElementById("trash-list");
+      var trashCount = document.getElementById("trash-count");
+      var trashEmpty = document.getElementById("trash-empty");
+      var trashClear = document.getElementById("trash-clear");
+      var editModal = document.getElementById("edit-modal");
+      var editForm = document.getElementById("edit-form");
+      var editInput = document.getElementById("edit-input");
+      var editCancel = document.getElementById("edit-cancel");
+      var deadlineModal = document.getElementById("deadline-modal");
+      var deadlineForm = document.getElementById("deadline-form");
+      var deadlineInput = document.getElementById("deadline-input");
+      var deadlineRemove = document.getElementById("deadline-remove");
+      var deadlineCancel = document.getElementById("deadline-cancel");
+      var tagModal = document.getElementById("tag-modal");
+      var tagForm = document.getElementById("tag-form");
+      var tagInput = document.getElementById("tag-input");
+      var tagColors = document.getElementById("tag-colors");
+      var tagRemove = document.getElementById("tag-remove");
+      var tagCancel = document.getElementById("tag-cancel");
       var columns = Array.prototype.slice.call(document.querySelectorAll(".column"));
       var lists = {};
       var counters = {};
@@ -371,55 +999,229 @@
         emptyStates[status] = document.querySelector('[data-empty="' + status + '"]');
       });
 
-      var todos = load();
+      var stored = load();
+      var todos = stored.items;
+      var trash = stored.trash;
       var draggedId = null;
+      var editingId = null;
+      var deadlineId = null;
+      var tagId = null;
+      var selectedTagColor = TAG_COLORS[0];
+      var lastFocused = null;
 
       function isStatus(value) {
         return STATUSES.indexOf(value) !== -1;
       }
 
+      function isValidItem(item) {
+        return !!item && typeof item.text === "string";
+      }
+
+      function normalizeTodo(item) {
+        return {
+          id: typeof item.id === "number" ? item.id : Date.now() + Math.random(),
+          text: item.text,
+          // миграция старых записей с полем done
+          status: isStatus(item.status)
+            ? item.status
+            : (item.done ? "done" : "todo"),
+          // отметка важности тоже хранится в localStorage
+          important: item.important === true,
+          // дедлайн хранится строкой YYYY-MM-DD или null
+          deadline: normalizeDeadline(item.deadline),
+          // тег хранится объектом { name, color } или null
+          tag: normalizeTag(item.tag)
+        };
+      }
+
+      function normalizeDeadline(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+          return null;
+        }
+        var date = new Date(value + "T00:00:00");
+        return isNaN(date.getTime()) ? null : value;
+      }
+
+      function normalizeTag(value) {
+        if (!value || typeof value.name !== "string") return null;
+
+        var name = value.name.trim().slice(0, 30);
+        if (!name) return null;
+
+        var color = TAG_COLORS.indexOf(value.color) !== -1
+          ? value.color
+          : TAG_COLORS[0];
+
+        return { name: name, color: color };
+      }
+
+      // Мягкий чип тега: цветной текст и полупрозрачная заливка того же оттенка.
+      function hexToRgba(hex, alpha) {
+        var match = /^#([0-9a-f]{6})$/i.exec(hex || "");
+        if (!match) return hex;
+
+        var value = parseInt(match[1], 16);
+        return "rgba(" + ((value >> 16) & 255) + ", " +
+          ((value >> 8) & 255) + ", " + (value & 255) + ", " + alpha + ")";
+      }
+
+      function applyTagStyle(element, color) {
+        element.style.color = color;
+        element.style.background = hexToRgba(color, 0.12);
+        element.style.borderColor = hexToRgba(color, 0.32);
+      }
+
+      function pad2(value) {
+        return value < 10 ? "0" + value : String(value);
+      }
+
+      function todayKey() {
+        var now = new Date();
+        return now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+      }
+
+      function formatDeadline(value) {
+        var parts = value.split("-");
+        return parts[2] + "." + parts[1] + "." + parts[0];
+      }
+
+      function deadlineState(value) {
+        var today = todayKey();
+        if (value < today) return "overdue";
+        if (value === today) return "today";
+        return "upcoming";
+      }
+
       function load() {
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
-          var parsed = raw ? JSON.parse(raw) : [];
-          if (!Array.isArray(parsed)) return [];
+          if (!raw) return { items: [], trash: [] };
 
-          return parsed
-            .filter(function (item) {
-              return item && typeof item.text === "string";
+          var parsed = JSON.parse(raw);
+
+          // Поддержка старого формата: в localStorage лежал просто массив задач.
+          var items = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.items) ? parsed.items : []);
+          var removed = parsed && !Array.isArray(parsed) && Array.isArray(parsed.trash)
+            ? parsed.trash
+            : [];
+
+          return {
+            items: items.filter(isValidItem).map(normalizeTodo),
+            trash: removed.filter(isValidItem).map(function (item) {
+              var todo = normalizeTodo(item);
+              todo.deletedAt = typeof item.deletedAt === "number"
+                ? item.deletedAt
+                : Date.now();
+              return todo;
             })
-            .map(function (item) {
-              return {
-                id: typeof item.id === "number" ? item.id : Date.now() + Math.random(),
-                text: item.text,
-                // миграция старых записей с полем done
-                status: isStatus(item.status)
-                  ? item.status
-                  : (item.done ? "done" : "todo")
-              };
-            });
+          };
         } catch (error) {
-          return [];
+          return { items: [], trash: [] };
         }
       }
 
       function save() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ items: todos, trash: trash })
+          );
         } catch (error) {
           /* localStorage может быть недоступен — приложение продолжит работать */
         }
       }
 
+      // --- Звук действий с корзиной (Web Audio API, без внешних файлов) ---
+      var AudioCtor = window.AudioContext || window.webkitAudioContext;
+      var audioCtx = null;
+
+      function ensureAudio() {
+        if (!AudioCtor) return null;
+        if (!audioCtx) {
+          try {
+            audioCtx = new AudioCtor();
+          } catch (error) {
+            audioCtx = null;
+            return null;
+          }
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playTone(fromFreq, toFreq, duration, volume, type) {
+        var ctx = ensureAudio();
+        if (!ctx) return;
+
+        var now = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+
+        osc.type = type || "triangle";
+        osc.frequency.setValueAtTime(fromFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(toFreq, now + duration);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playDeleteSound() {
+        playTone(520, 150, 0.2, 0.22, "triangle");
+        playTone(300, 90, 0.24, 0.14, "sawtooth");
+      }
+
+      function playRestoreSound() {
+        playTone(330, 620, 0.16, 0.16, "triangle");
+      }
+
+      function playClearSound() {
+        playTone(700, 120, 0.35, 0.2, "sawtooth");
+      }
+
       function makeCard(todo) {
         var card = document.createElement("li");
-        card.className = "card";
+        card.className = "card" + (todo.important ? " is-important" : "");
         card.draggable = true;
         card.dataset.id = String(todo.id);
 
-        var text = document.createElement("p");
+        var text = document.createElement("button");
+        text.type = "button";
         text.className = "card-text";
         text.textContent = todo.text;
+        text.title = "Изменить название";
+        text.setAttribute("aria-label", "Изменить название задачи: " + todo.text);
+        text.addEventListener("click", function () {
+          openEdit(todo.id);
+        });
+
+        var tagEl = null;
+        if (todo.tag) {
+          tagEl = document.createElement("span");
+          tagEl.className = "card-tag";
+          tagEl.textContent = todo.tag.name;
+          applyTagStyle(tagEl, todo.tag.color);
+          tagEl.title = "Тег: " + todo.tag.name;
+        }
+
+        var deadlineEl = null;
+        if (todo.deadline) {
+          var state = deadlineState(todo.deadline);
+          deadlineEl = document.createElement("p");
+          deadlineEl.className = "card-deadline" +
+            (state === "overdue"
+              ? " is-overdue"
+              : (state === "today" ? " is-today" : ""));
+          deadlineEl.textContent = "до " + formatDeadline(todo.deadline);
+          deadlineEl.title = "Срок выполнения: " + formatDeadline(todo.deadline);
+        }
 
         var footer = document.createElement("div");
         footer.className = "card-footer";
@@ -437,23 +1239,96 @@
           cycleStatus(todo.id);
         });
 
-        var removeButton = document.createElement("button");
-        removeButton.type = "button";
-        removeButton.className = "delete";
-        removeButton.textContent = "\u00d7";
-        removeButton.title = "Удалить задачу";
-        removeButton.setAttribute("aria-label", "Удалить задачу");
-        removeButton.addEventListener("click", function () {
+        var priorityButton = document.createElement("button");
+        priorityButton.type = "button";
+        priorityButton.className = "priority" + (todo.important ? " is-active" : "");
+        priorityButton.textContent = todo.important ? "\u2605" : "\u2606";
+        priorityButton.title = todo.important
+          ? "Снять отметку важности"
+          : "Отметить как важную";
+        priorityButton.setAttribute("aria-pressed", todo.important ? "true" : "false");
+        priorityButton.setAttribute(
+          "aria-label",
+          todo.important ? "Важная задача. Снять отметку" : "Отметить задачу как важную"
+        );
+        priorityButton.addEventListener("click", function () {
+          toggleImportant(todo.id);
+        });
+
+        var menu = document.createElement("div");
+        menu.className = "card-menu";
+        menu.hidden = true;
+        menu.setAttribute("role", "menu");
+
+        var deadlineItem = document.createElement("button");
+        deadlineItem.type = "button";
+        deadlineItem.className = "menu-item";
+        deadlineItem.setAttribute("role", "menuitem");
+        deadlineItem.textContent = todo.deadline ? "Изменить дедлайн" : "Дедлайн";
+        deadlineItem.addEventListener("click", function () {
+          closeMenus();
+          openDeadline(todo.id);
+        });
+
+        var tagItem = document.createElement("button");
+        tagItem.type = "button";
+        tagItem.className = "menu-item";
+        tagItem.setAttribute("role", "menuitem");
+        tagItem.textContent = todo.tag ? "Изменить тег" : "Добавить тег";
+        tagItem.addEventListener("click", function () {
+          closeMenus();
+          openTag(todo.id);
+        });
+
+        var deleteItem = document.createElement("button");
+        deleteItem.type = "button";
+        deleteItem.className = "menu-item is-danger";
+        deleteItem.setAttribute("role", "menuitem");
+        deleteItem.textContent = "Удалить";
+        deleteItem.addEventListener("click", function () {
+          closeMenus();
           removeTodo(todo.id);
         });
 
+        menu.appendChild(deadlineItem);
+        menu.appendChild(tagItem);
+        menu.appendChild(deleteItem);
+
+        var menuButton = document.createElement("button");
+        menuButton.type = "button";
+        menuButton.className = "kebab";
+        menuButton.textContent = "\u22ee";
+        menuButton.title = "Действия с задачей";
+        menuButton.setAttribute("aria-haspopup", "menu");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Действия с задачей: " + todo.text);
+        menuButton.addEventListener("click", function (event) {
+          event.stopPropagation();
+          var shouldOpen = menu.hidden;
+          closeMenus();
+          if (shouldOpen) {
+            menu.hidden = false;
+            card.classList.add("menu-open");
+            menuButton.setAttribute("aria-expanded", "true");
+          }
+        });
+
+        var actions = document.createElement("div");
+        actions.className = "card-actions";
+        actions.appendChild(priorityButton);
+        actions.appendChild(menuButton);
+
         footer.appendChild(badge);
-        footer.appendChild(removeButton);
+        footer.appendChild(actions);
         card.appendChild(text);
+        if (tagEl) card.appendChild(tagEl);
+        if (deadlineEl) card.appendChild(deadlineEl);
         card.appendChild(footer);
+        card.appendChild(menu);
 
         card.addEventListener("dragstart", function (event) {
           draggedId = todo.id;
+          closeMenus();
           card.classList.add("dragging");
           event.dataTransfer.effectAllowed = "move";
           event.dataTransfer.setData("text/plain", String(todo.id));
@@ -465,6 +1340,7 @@
           columns.forEach(function (column) {
             column.classList.remove("drag-over");
           });
+          trashSection.classList.remove("drag-over");
         });
 
         return card;
@@ -491,6 +1367,8 @@
         stats.textContent = total
           ? "Готово " + counts.done + " из " + total
           : "Задач пока нет";
+
+        renderTrash();
       }
 
       function addTodo(text) {
@@ -500,7 +1378,10 @@
         todos.push({
           id: Date.now() + Math.random(),
           text: value,
-          status: "todo"
+          status: "todo",
+          important: false,
+          deadline: null,
+          tag: null
         });
 
         save();
@@ -508,12 +1389,387 @@
       }
 
       function removeTodo(id) {
+        var removed = null;
         todos = todos.filter(function (todo) {
-          return todo.id !== id;
+          if (todo.id === id) {
+            removed = todo;
+            return false;
+          }
+          return true;
         });
+
+        if (!removed) return;
+
+        removed.deletedAt = Date.now();
+        trash.unshift(removed);
+        playDeleteSound();
+        save();
+        render();
+      }
+
+      function restoreTodo(id) {
+        var restored = null;
+        trash = trash.filter(function (item) {
+          if (item.id === id) {
+            restored = item;
+            return false;
+          }
+          return true;
+        });
+
+        if (!restored) return;
+
+        delete restored.deletedAt;
+        todos.push(restored);
+        playRestoreSound();
+        save();
+        render();
+      }
+
+      function clearTrash() {
+        if (!trash.length) return;
+
+        trash = [];
+        playClearSound();
+        save();
+        render();
+      }
+
+      function deleteForever(id) {
+        var before = trash.length;
+        trash = trash.filter(function (item) {
+          return item.id !== id;
+        });
+
+        if (trash.length === before) return;
+
+        playDeleteSound();
+        save();
+        render();
+      }
+
+      function editTodo(id, text) {
+        var value = text.trim();
+        if (!value) return false;
+
+        var changed = false;
+        todos = todos.map(function (todo) {
+          if (todo.id === id) {
+            if (todo.text === value) return todo;
+            changed = true;
+            return {
+              id: todo.id,
+              text: value,
+              status: todo.status,
+              important: todo.important === true,
+              deadline: todo.deadline || null,
+              tag: todo.tag || null
+            };
+          }
+          return todo;
+        });
+
+        if (!changed) return false;
 
         save();
         render();
+        return true;
+      }
+
+      function openEdit(id) {
+        var todo = todos.filter(function (item) {
+          return item.id === id;
+        })[0];
+
+        if (!todo) return;
+
+        editingId = id;
+        lastFocused = document.activeElement;
+        editInput.value = todo.text;
+        editModal.hidden = false;
+        editInput.focus();
+        editInput.select();
+      }
+
+      function closeEdit() {
+        if (editModal.hidden) return;
+
+        editModal.hidden = true;
+        editingId = null;
+
+        if (lastFocused && typeof lastFocused.focus === "function") {
+          lastFocused.focus();
+        }
+        lastFocused = null;
+      }
+
+      function closeMenus() {
+        var openCards = document.querySelectorAll(".card.menu-open, .trash-item.menu-open");
+        Array.prototype.forEach.call(openCards, function (container) {
+          container.classList.remove("menu-open");
+          var menu = container.querySelector(".card-menu");
+          var button = container.querySelector(".kebab");
+          if (menu) menu.hidden = true;
+          if (button) button.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      function openDeadline(id) {
+        var todo = todos.filter(function (item) {
+          return item.id === id;
+        })[0];
+
+        if (!todo) return;
+
+        deadlineId = id;
+        lastFocused = document.activeElement;
+        deadlineInput.value = todo.deadline || "";
+        deadlineRemove.hidden = !todo.deadline;
+        deadlineModal.hidden = false;
+        deadlineInput.focus();
+      }
+
+      function closeDeadline() {
+        if (deadlineModal.hidden) return;
+
+        deadlineModal.hidden = true;
+        deadlineId = null;
+
+        if (lastFocused && typeof lastFocused.focus === "function") {
+          lastFocused.focus();
+        }
+        lastFocused = null;
+      }
+
+      function setDeadline(id, value) {
+        var normalized = normalizeDeadline(value);
+        var changed = false;
+
+        todos = todos.map(function (todo) {
+          if (todo.id === id) {
+            if ((todo.deadline || null) === normalized) return todo;
+            changed = true;
+            return {
+              id: todo.id,
+              text: todo.text,
+              status: todo.status,
+              important: todo.important === true,
+              deadline: normalized,
+              tag: todo.tag || null
+            };
+          }
+          return todo;
+        });
+
+        if (!changed) return;
+
+        save();
+        render();
+      }
+
+      function openTag(id) {
+        var todo = todos.filter(function (item) {
+          return item.id === id;
+        })[0];
+
+        if (!todo) return;
+
+        tagId = id;
+        lastFocused = document.activeElement;
+        tagInput.value = todo.tag ? todo.tag.name : "";
+        selectedTagColor = todo.tag ? todo.tag.color : TAG_COLORS[0];
+        tagRemove.hidden = !todo.tag;
+        updateTagColorSelection();
+        tagModal.hidden = false;
+        tagInput.focus();
+        tagInput.select();
+      }
+
+      function closeTag() {
+        if (tagModal.hidden) return;
+
+        tagModal.hidden = true;
+        tagId = null;
+
+        if (lastFocused && typeof lastFocused.focus === "function") {
+          lastFocused.focus();
+        }
+        lastFocused = null;
+      }
+
+      function setTag(id, name, color) {
+        var value = typeof name === "string" ? name.trim() : "";
+        var normalized = value ? normalizeTag({ name: value, color: color }) : null;
+        var changed = false;
+
+        todos = todos.map(function (todo) {
+          if (todo.id === id) {
+            var current = todo.tag || null;
+            var same = (current === null && normalized === null) ||
+              (current !== null && normalized !== null &&
+                current.name === normalized.name &&
+                current.color === normalized.color);
+
+            if (same) return todo;
+
+            changed = true;
+            return {
+              id: todo.id,
+              text: todo.text,
+              status: todo.status,
+              important: todo.important === true,
+              deadline: todo.deadline || null,
+              tag: normalized
+            };
+          }
+          return todo;
+        });
+
+        if (!changed) return false;
+
+        save();
+        render();
+        return true;
+      }
+
+      function updateTagColorSelection() {
+        var swatches = tagColors.querySelectorAll(".tag-color");
+        Array.prototype.forEach.call(swatches, function (swatch) {
+          var active = swatch.dataset.color === selectedTagColor;
+          swatch.classList.toggle("is-selected", active);
+          swatch.setAttribute("aria-checked", active ? "true" : "false");
+        });
+      }
+
+      function buildTagColors() {
+        TAG_COLORS.forEach(function (color, index) {
+          var swatch = document.createElement("button");
+          swatch.type = "button";
+          swatch.className = "tag-color";
+          swatch.style.background = color;
+          swatch.dataset.color = color;
+          swatch.setAttribute("role", "radio");
+          swatch.setAttribute("aria-checked", "false");
+          swatch.setAttribute("aria-label", "Цвет тега " + (index + 1));
+          swatch.addEventListener("click", function () {
+            selectedTagColor = color;
+            updateTagColorSelection();
+          });
+          tagColors.appendChild(swatch);
+        });
+      }
+
+      function makeTrashItem(item) {
+        var li = document.createElement("li");
+        li.className = "trash-item" + (item.important ? " is-important" : "");
+
+        var text = document.createElement("span");
+        text.className = "card-text is-static";
+        text.textContent = item.text;
+
+        var menu = document.createElement("div");
+        menu.className = "card-menu";
+        menu.hidden = true;
+        menu.setAttribute("role", "menu");
+
+        var restoreItem = document.createElement("button");
+        restoreItem.type = "button";
+        restoreItem.className = "menu-item";
+        restoreItem.setAttribute("role", "menuitem");
+        restoreItem.textContent = "Восстановить";
+        restoreItem.title = "Вернуть задачу на доску";
+        restoreItem.addEventListener("click", function () {
+          closeMenus();
+          restoreTodo(item.id);
+        });
+
+        var deleteForeverItem = document.createElement("button");
+        deleteForeverItem.type = "button";
+        deleteForeverItem.className = "menu-item is-danger";
+        deleteForeverItem.setAttribute("role", "menuitem");
+        deleteForeverItem.textContent = "Удалить навсегда";
+        deleteForeverItem.title = "Удалить задачу без возможности восстановления";
+        deleteForeverItem.addEventListener("click", function () {
+          closeMenus();
+          deleteForever(item.id);
+        });
+
+        menu.appendChild(restoreItem);
+        menu.appendChild(deleteForeverItem);
+
+        var menuButton = document.createElement("button");
+        menuButton.type = "button";
+        menuButton.className = "kebab";
+        menuButton.textContent = "\u22ee";
+        menuButton.title = "Действия с задачей";
+        menuButton.setAttribute("aria-haspopup", "menu");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute(
+          "aria-label",
+          "Действия с задачей в бэклоге: " + item.text
+        );
+        menuButton.addEventListener("click", function (event) {
+          event.stopPropagation();
+          var shouldOpen = menu.hidden;
+          closeMenus();
+          if (shouldOpen) {
+            menu.hidden = false;
+            li.classList.add("menu-open");
+            menuButton.setAttribute("aria-expanded", "true");
+          }
+        });
+
+        var actions = document.createElement("div");
+        actions.className = "card-actions";
+        actions.appendChild(menuButton);
+
+        var badge = document.createElement("span");
+        badge.className = "badge is-static badge-" + item.status;
+        badge.textContent = STATUS_LABELS[item.status];
+
+        var footer = document.createElement("div");
+        footer.className = "card-footer";
+        footer.appendChild(badge);
+        footer.appendChild(actions);
+
+        li.appendChild(text);
+
+        if (item.tag) {
+          var tag = document.createElement("span");
+          tag.className = "card-tag";
+          tag.textContent = item.tag.name;
+          applyTagStyle(tag, item.tag.color);
+          tag.title = "Тег: " + item.tag.name;
+          li.appendChild(tag);
+        }
+
+        if (item.deadline) {
+          var state = deadlineState(item.deadline);
+          var deadline = document.createElement("p");
+          deadline.className = "card-deadline" +
+            (state === "overdue"
+              ? " is-overdue"
+              : (state === "today" ? " is-today" : ""));
+          deadline.textContent = "до " + formatDeadline(item.deadline);
+          deadline.title = "Срок выполнения: " + formatDeadline(item.deadline);
+          li.appendChild(deadline);
+        }
+
+        li.appendChild(footer);
+        li.appendChild(menu);
+        return li;
+      }
+
+      function renderTrash() {
+        trashList.textContent = "";
+        trash.forEach(function (item) {
+          trashList.appendChild(makeTrashItem(item));
+        });
+
+        trashCount.textContent = String(trash.length);
+        trashEmpty.hidden = trash.length > 0;
+        trashList.hidden = trash.length === 0;
+        trashClear.disabled = trash.length === 0;
       }
 
       function setStatus(id, status) {
@@ -523,7 +1779,37 @@
         todos = todos.map(function (todo) {
           if (todo.id === id && todo.status !== status) {
             changed = true;
-            return { id: todo.id, text: todo.text, status: status };
+            return {
+              id: todo.id,
+              text: todo.text,
+              status: status,
+              important: todo.important === true,
+              deadline: todo.deadline || null,
+              tag: todo.tag || null
+            };
+          }
+          return todo;
+        });
+
+        if (!changed) return;
+
+        save();
+        render();
+      }
+
+      function toggleImportant(id) {
+        var changed = false;
+        todos = todos.map(function (todo) {
+          if (todo.id === id) {
+            changed = true;
+            return {
+              id: todo.id,
+              text: todo.text,
+              status: todo.status,
+              important: !todo.important,
+              deadline: todo.deadline || null,
+              tag: todo.tag || null
+            };
           }
           return todo;
         });
@@ -581,6 +1867,142 @@
         });
       });
 
+      // Перетаскивание задачи в корзину.
+      trashSection.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        trashSection.classList.add("drag-over");
+      });
+
+      trashSection.addEventListener("dragleave", function (event) {
+        if (!trashSection.contains(event.relatedTarget)) {
+          trashSection.classList.remove("drag-over");
+        }
+      });
+
+      trashSection.addEventListener("drop", function (event) {
+        event.preventDefault();
+        trashSection.classList.remove("drag-over");
+
+        var rawId = event.dataTransfer.getData("text/plain");
+        var id = rawId ? Number(rawId) : draggedId;
+        draggedId = null;
+
+        if (typeof id !== "number" || isNaN(id)) return;
+
+        removeTodo(id);
+      });
+
+      editForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (editingId === null) return;
+
+        if (!editInput.value.trim()) {
+          editInput.focus();
+          return;
+        }
+
+        editTodo(editingId, editInput.value);
+        closeEdit();
+      });
+
+      editCancel.addEventListener("click", function () {
+        closeEdit();
+      });
+
+      editModal.addEventListener("click", function (event) {
+        if (event.target === editModal) closeEdit();
+      });
+
+      deadlineForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (deadlineId === null) return;
+
+        setDeadline(deadlineId, deadlineInput.value);
+        closeDeadline();
+      });
+
+      deadlineRemove.addEventListener("click", function () {
+        if (deadlineId === null) return;
+
+        setDeadline(deadlineId, null);
+        closeDeadline();
+      });
+
+      deadlineCancel.addEventListener("click", function () {
+        closeDeadline();
+      });
+
+      // Клик по области вне модального окна закрывает его.
+      deadlineModal.addEventListener("click", function (event) {
+        if (event.target === deadlineModal) closeDeadline();
+      });
+
+      tagForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (tagId === null) return;
+
+        if (!tagInput.value.trim()) {
+          tagInput.focus();
+          return;
+        }
+
+        setTag(tagId, tagInput.value, selectedTagColor);
+        closeTag();
+      });
+
+      tagRemove.addEventListener("click", function () {
+        if (tagId === null) return;
+
+        setTag(tagId, "", null);
+        closeTag();
+      });
+
+      tagCancel.addEventListener("click", function () {
+        closeTag();
+      });
+
+      // Клик по области вне модального окна закрывает его.
+      tagModal.addEventListener("click", function (event) {
+        if (event.target === tagModal) closeTag();
+      });
+
+      // Клик вне меню карточки закрывает выпадающий список.
+      document.addEventListener("click", function (event) {
+        if (!event.target.closest(".card-menu") && !event.target.closest(".kebab")) {
+          closeMenus();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+
+        if (!tagModal.hidden) {
+          event.preventDefault();
+          closeTag();
+          return;
+        }
+
+        if (!deadlineModal.hidden) {
+          event.preventDefault();
+          closeDeadline();
+          return;
+        }
+
+        if (!editModal.hidden) {
+          event.preventDefault();
+          closeEdit();
+          return;
+        }
+
+        closeMenus();
+      });
+
+      trashClear.addEventListener("click", function () {
+        clearTrash();
+      });
+
+      buildTagColors();
       render();
       input.focus();
     })();
