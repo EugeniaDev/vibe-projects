@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Процесс разработки — Модуль МСБ ГПБ — Евгения Ланде</title>
+<meta name="description" content="Аудит текущего интерфейса, предварительные исследования и основные этапы разработки модуля МСБ ГПБ." />
+<link rel="stylesheet" href="fonts.css" />
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="project-screen.css" />
+<style>
+  /* Страница без верхней навигации — уменьшаем отступ, рассчитанный под неё */
+  .screen-hero { padding-top: clamp(48px, 8vh, 88px); }
+
+  @media (max-width: 760px) {
+    .screen-hero { padding-top: clamp(48px, 10vh, 72px); }
+  }
+
+  /* ---------- Галерея процесса: единая сетка как в "Экранах проекта" ---------- */
+  .gallery-grid--process {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    grid-auto-flow: row;
+    align-items: start;
+  }
+
+  .gallery-grid--process .gallery-item:nth-child(n) {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  /* Одинаковые пропорции карточек для всех изображений */
+  .gallery-grid--process .gallery-card {
+    height: auto;
+    aspect-ratio: 1360 / 1132;
+  }
+
+  @media (max-width: 900px) {
+    .gallery-grid--process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 560px) {
+    .gallery-grid--process { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ---------- Подгруппы галереи процесса ---------- */
+  .gallery-group + .gallery-group {
+    margin-top: clamp(36px, 4.5vw, 64px);
+  }
+
+  .gallery-group__title {
+    margin: 0 0 clamp(8px, 1vw, 12px);
+    font-size: clamp(24px, 2.6vw, 36px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .gallery-group__subtitle {
+    margin: 0 0 clamp(16px, 1.8vw, 24px);
+    max-width: 68ch;
+    font-size: clamp(15px, 1.2vw, 18px);
+    line-height: 1.6;
+    letter-spacing: -0.005em;
+    color: #5f6168;
+  }
+
+  /* Убираем белые уголки у трёх изображений раздела: прозрачные скругления
+     в PNG заливаем цветом фона самих макетов, не меняя изображения */
+  .gallery-group--flow .gallery-card img {
+    border-radius: 0;
+  }
+
+  .gallery-group--flow .gallery-item:nth-child(1) .gallery-card img { background-color: #444444; }
+  .gallery-group--flow .gallery-item:nth-child(2) .gallery-card img { background-color: #1e1e1e; }
+  .gallery-group--flow .gallery-item:nth-child(3) .gallery-card img { background-color: #404040; }
+
+  /* Отступ от списка дизайн-процесса до изображений — как у подзаголовка в блоке "MVP Главной" */
+  .gallery-group--flow .screen-list {
+    margin-bottom: clamp(16px, 1.8vw, 24px);
+  }
+
+  /* Текстовая подгруппа без изображений */
+  .gallery-group--text-only .gallery-group__subtitle {
+    margin-bottom: 0;
+  }
+
+  /* Отступ от изображений MVP до списка гипотез */
+  .gallery-grid--mvp {
+    margin-bottom: clamp(20px, 2.2vw, 32px);
+  }
+
+  /* Широкое изображение под текстом в блоке "MVP Главной":
+     уменьшено до 70% ширины и без белой подложки */
+  .gallery-grid--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gallery-grid--wide .gallery-item {
+    width: 63%;
+    justify-self: center;
+  }
+
+  .gallery-grid--wide .gallery-card {
+    aspect-ratio: 1376 / 364;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    cursor: default;
+  }
+
+  .gallery-grid--wide .gallery-card img {
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .gallery-grid--wide .gallery-card:hover,
+  .gallery-grid--wide .gallery-card:focus-visible {
+    box-shadow: none;
+    transform: none;
+  }
+
+  .gallery-grid--wide .gallery-card:hover img,
+  .gallery-grid--wide .gallery-card:focus-visible img {
+    transform: none;
+  }
+
+  @media (max-width: 560px) {
+    .gallery-grid--wide .gallery-item { width: 100%; }
+  }
+
+  /* ---------- Гипотезы в блоке "MVP Главной" ---------- */
+  .gallery-hypotheses {
+    margin: 0 0 clamp(16px, 1.8vw, 24px);
+    padding: 0;
+    max-width: 82ch;
+    list-style: none;
+    display: grid;
+    gap: clamp(10px, 1.2vw, 16px);
+    counter-reset: hypothesis;
+  }
+
+  .gallery-hypotheses__item {
+    position: relative;
+    padding-left: clamp(34px, 3vw, 46px);
+    font-size: clamp(15px, 1.2vw, 18px);
+    line-height: 1.6;
+    letter-spacing: -0.005em;
+    color: var(--muted, #5f6168);
+  }
+
+  .gallery-hypotheses__item::before {
+    counter-increment: hypothesis;
+    content: counter(hypothesis);
+    position: absolute;
+    left: 0;
+    top: 0.05em;
+    width: clamp(24px, 2.2vw, 30px);
+    height: clamp(24px, 2.2vw, 30px);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--ink);
+    font-size: 0.78em;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .gallery-hypotheses__item strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ---------- Перенесённые блоки: аудит интернет-банка и бенчмарк конкурентов ---------- */
+  .gallery-grid--audit {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    grid-auto-flow: row;
+  }
+
+  .gallery-grid--audit .gallery-item:nth-child(n) {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  .gallery-grid--audit .gallery-card {
+    height: auto;
+    aspect-ratio: 8 / 5;
+  }
+
+  .gallery-grid--benchmark {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    grid-auto-flow: row;
+    /* Одинаковый отступ от изображений до текста сверху и снизу
+       (совпадает с margin-top у .screen-list) */
+    margin: clamp(16px, 1.8vw, 22px) 0;
+  }
+
+  .gallery-grid--benchmark .gallery-item:nth-child(n) {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  .gallery-grid--benchmark .gallery-card {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  /* Прозрачные скругления в PNG заливаем цветом фона самих макетов */
+  .gallery-grid--audit .gallery-card img,
+  .gallery-grid--benchmark .gallery-card img {
+    border-radius: 0;
+    background-color: #3e3e3e;
+  }
+
+  @media (max-width: 900px) {
+    .gallery-grid--audit,
+    .gallery-grid--benchmark { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 560px) {
+    .gallery-grid--audit,
+    .gallery-grid--benchmark {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gallery-grid--audit .gallery-item:nth-child(n),
+    .gallery-grid--benchmark .gallery-item:nth-child(n) {
+      grid-column: span 1;
+      grid-row: span 1;
+    }
+
+    .gallery-grid--audit .gallery-card,
+    .gallery-grid--benchmark .gallery-card {
+      height: auto;
+      aspect-ratio: auto;
+    }
+
+    .gallery-grid--audit .gallery-card img,
+    .gallery-grid--benchmark .gallery-card img {
+      height: auto;
+    }
+  }
+
+</style>
+<link rel="stylesheet" href="theme-v2-light.css" />
+</head>
+<body>
+  <main class="screen-main">
+    <section class="screen-hero" aria-labelledby="project-title">
+      <div class="screen-hero__inner">
+        <button type="button" class="screen-back" data-back data-back-href="gpb-sme.html" aria-label="Закрыть страницу и вернуться к GPB SME">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m11 6-6 6 6 6" />
+          </svg>
+        </button>
+
+        <h1 class="screen-title" id="project-title">Процесс разработки</h1>
+        <div class="screen-subtitle-row">
+          <p class="screen-subtitle">Модуль МСБ ГПБ</p>
+          <span class="screen-readtime" aria-label="Время чтения: 2 минуты">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7.5V12l3 2" />
+            </svg>
+            <span>2 мин</span>
+          </span>
+        </div>
+
+        <hr class="screen-divider" />
+
+        <div class="meta-grid" data-reveal>
+          <div class="meta-col">
+            <section class="meta-block">
+              <h2 class="meta-block__label">Инструменты</h2>
+              <p class="meta-block__value">Figma</p>
+              <p class="meta-block__value">Notion</p>
+              <p class="meta-block__value">Jira</p>
+              <p class="meta-block__value">Confluence</p>
+            </section>
+
+            <section class="meta-block">
+              <h2 class="meta-block__label">Сроки</h2>
+              <p class="meta-block__value">2024 — 2026</p>
+            </section>
+          </div>
+
+          <div class="meta-col">
+            <section class="meta-block">
+              <h2 class="meta-block__label">Описание</h2>
+              <p class="meta-block__value">
+                Аудит текущего интерфейса, предварительные исследования
+                и основные этапы разработки модуля МСБ ГПБ.
+              </p>
+            </section>
+
+            <section class="meta-block">
+              <h2 class="meta-block__label">Контекст</h2>
+              <p class="meta-block__value meta-block__value--muted">
+                Подготовка и разработка нового модуля — перенос
+                существующего функционала, развитие банка, повышение удобства
+                и вовлечённости пользователей.
+              </p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="gallery" aria-labelledby="group-flow-title">
+      <div class="gallery-group" aria-labelledby="audit-title">
+        <h3 class="gallery-group__title" id="audit-title">Аудит интернет-банка</h3>
+        <p class="gallery-group__subtitle">
+          Был проведён аудит текущего интернет-банка для крупного бизнеса, в котором
+          МСБ был изначально представлен одним из подразделов, а не самостоятельным
+          модулем, созданным для конкретных пользователей. Это только подчеркнуло
+          основные поинты и потребности создания нового модуля, в котором будет гибкая
+          ролевая модель.
+        </p>
+        <div class="gallery-grid gallery-grid--audit" data-reveal>
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-flat data-gallery-src="Mockups/5_GPB%20SME/1_Flow/2_research/analysis/Снимок%20экрана%202026-10-31%20в%2021.59.53%202.png" aria-label="Открыть экран аудита 1">
+              <img src="Mockups/5_GPB%20SME/1_Flow/2_research/analysis/Снимок%20экрана%202026-10-31%20в%2021.59.53%202.png" alt="Модуль МСБ. Главная: текущий экран и точки продаж на главной странице" width="1920" height="1200" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-flat data-gallery-src="Mockups/5_GPB%20SME/1_Flow/2_research/analysis/Снимок%20экрана%202026-10-31%20в%2022.00.01%202.png" aria-label="Открыть экран аудита 2">
+              <img src="Mockups/5_GPB%20SME/1_Flow/2_research/analysis/Снимок%20экрана%202026-10-31%20в%2022.00.01%202.png" alt="Модуль МСБ. Главная страница. Сервисы: реализация внутри модуля и редирект в ГПБ БОЛ" width="1920" height="1200" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-flat data-gallery-src="Mockups/5_GPB%20SME/1_Flow/2_research/analysis/Снимок%20экрана%202026-10-31%20в%2022.15.41%202.png" aria-label="Открыть экран аудита 3">
+              <img src="Mockups/5_GPB%20SME/1_Flow/2_research/analysis/Снимок%20экрана%202026-10-31%20в%2022.15.41%202.png" alt="Сравнение главной ГПБ БОЛ и нового модуля МСБ: проблемы текущего решения и обновлённое меню" width="1920" height="1200" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+      </div>
+
+      <div class="gallery-group" aria-labelledby="benchmark-title">
+        <h3 class="gallery-group__title" id="benchmark-title">Бенчмарк конкурентов</h3>
+        <p class="gallery-group__subtitle">
+          Анализ основных конкурентов по рынку позволил:
+        </p>
+        <ul class="screen-list">
+          <li>Выявить "гигиенический минимум". Must-have фичи для МСБ это: быстрое выставление счетов, распознавание платежек по QR, сканирование и распознавание (OCR), интеграция с 1С онлайн-бухгалтерией, проверка контрагентов и многое другое в зависимости от раздела.</li>
+          <li>Оптимизировать пользовательские сценарии. Сравнение выявило за сколько кликов и экранов конкуренты решают наши типовые задачи (например, перевод физлицу или открытие расчётного счета). Таким образом, я заимствовала наиболее удачные паттерны навигации.</li>
+          <li>Аргументировать решения перед стейкхолдерами.&nbsp;</li>
+        </ul>
+        <div class="gallery-grid gallery-grid--benchmark" data-reveal>
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/2_research/benchmark/Снимок%20экрана%202026-10-31%20в%2021.53.19%201.png" data-gallery-flat aria-label="Открыть разбор Сбербанка">
+              <img src="Mockups/5_GPB%20SME/1_Flow/2_research/benchmark/Снимок%20экрана%202026-10-31%20в%2021.53.19%201.png" alt="Бенчмарк: Сбер — точки продаж и сравнение функционала с ГПБ БОЛ" width="2560" height="1600" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/2_research/benchmark/Снимок%20экрана%202026-10-31%20в%2021.53.29%201.png" data-gallery-flat aria-label="Открыть разбор ВТБ">
+              <img src="Mockups/5_GPB%20SME/1_Flow/2_research/benchmark/Снимок%20экрана%202026-10-31%20в%2021.53.29%201.png" alt="Бенчмарк: ВТБ — точки продаж и меню быстрых действий" width="2560" height="1600" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/2_research/benchmark/Снимок%20экрана%202026-10-31%20в%2021.53.33%201.png" data-gallery-flat aria-label="Открыть разбор ПСБ">
+              <img src="Mockups/5_GPB%20SME/1_Flow/2_research/benchmark/Снимок%20экрана%202026-10-31%20в%2021.53.33%201.png" alt="Бенчмарк: ПСБ — карусель баннеров и витрина продуктов" width="2560" height="1600" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/2_research/benchmark/Снимок%20экрана%202026-10-31%20в%2021.53.36%201.png" data-gallery-flat aria-label="Открыть разбор Альфа-Банка">
+              <img src="Mockups/5_GPB%20SME/1_Flow/2_research/benchmark/Снимок%20экрана%202026-10-31%20в%2021.53.36%201.png" alt="Бенчмарк: Альфа-Банк — баннеры на главной и настройка быстрых действий" width="2560" height="1600" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+        <ul class="screen-list">
+          <li>Выявить точки роста благодаря слабым местам конкурентов (через отзывы в сторах, фидбек и UX-аудит).</li>
+          <li>Сэкономить ресурсы на гипотезах. Вместо того чтобы с нуля проектировать сложные таблицы выписок или дашборды с аналитикой расходов, можно было опираться на уже проверенные рынком решения.</li>
+        </ul>
+      </div>
+
+      <div class="gallery-group gallery-group--flow" aria-labelledby="group-flow-title">
+        <h3 class="gallery-group__title" id="group-flow-title">Дизайн-процесс, сетка и флоу</h3>
+        <ul class="screen-list">
+          <li>Первый этап был начат с отрисовки и согласования дизайн-процесса, что в дальнейшем упростило и придало прозрачности всем этапам и коммуникациям.</li>
+          <li>Была создана и согласована сетка, расписана документация.</li>
+          <li>Началась детальная проработка основных разделов в фигме, создание прототипов.</li>
+        </ul>
+        <div class="gallery-grid gallery-grid--process" data-reveal>
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-flat data-gallery-src="Mockups/5_GPB%20SME/1_Flow/2_research/analysis/D-process.png" aria-label="Открыть схему дизайн-процесса">
+              <img src="Mockups/5_GPB%20SME/1_Flow/2_research/analysis/D-process.png" alt="Схема дизайн-процесса: от исследования потребностей до альфа- и бета-версий" width="3200" height="1200" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-flat data-gallery-src="Mockups/5_GPB%20SME/1_Flow/3_process/2_Grid.png" aria-label="Открыть схему модульной сетки">
+              <img src="Mockups/5_GPB%20SME/1_Flow/3_process/2_Grid.png" alt="Модульная сетка главной страницы: колонки, отступы и адаптивные состояния" width="3008" height="1572" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-flat data-gallery-src="Mockups/5_GPB%20SME/1_Flow/3_process/2_Detailed%20flows.png" aria-label="Открыть детализацию пользовательских флоу">
+              <img src="Mockups/5_GPB%20SME/1_Flow/3_process/2_Detailed%20flows.png" alt="Детализация пользовательских флоу главной страницы: платежи и счета" width="3478" height="1600" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+      </div>
+
+      <div class="gallery-group" aria-labelledby="group-mvp-title">
+        <h3 class="gallery-group__title" id="group-mvp-title">MVP Главной</h3>
+        <p class="gallery-group__subtitle">
+          MVP главной был собран как набор проверяемых гипотез: помимо необходимых
+          стандартных функиональносте я вводила новые решения, которые позже были
+          проверены на предмет повышения конверсии, удобство и понятность.
+        </p>
+        <div class="gallery-grid gallery-grid--process gallery-grid--mvp" data-reveal>
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/3_process/1_MVP_Light%20theme.png" aria-label="Открыть MVP главной страницы в светлой теме">
+              <img src="Mockups/5_GPB%20SME/1_Flow/3_process/1_MVP_Light%20theme.png" alt="MVP главной страницы модуля МСБ ГПБ в светлой теме" width="2560" height="4160" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/3_process/1_MVP_Dark%20theme.png" aria-label="Открыть MVP главной страницы в тёмной теме">
+              <img src="Mockups/5_GPB%20SME/1_Flow/3_process/1_MVP_Dark%20theme.png" alt="MVP главной страницы модуля МСБ ГПБ в тёмной теме" width="2560" height="4160" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+        <ol class="gallery-hypotheses">
+          <li class="gallery-hypotheses__item">
+            <strong>Сторис на главной.</strong> Гипотеза: короткие ситуативные
+            сценарии в формате сторис (онбординг, новые продукты, напоминания)
+            вовлекут пользователя благодаря уже привычному сегодня формату, а мы
+            получим дополнительную точку продаж. Проверяли расположение блока,
+            количество слайдов и правила показа — чтобы сторис не конкурировали
+            с основными задачами экрана и выводились релевантные истории в
+            зависимости от роли.
+          </li>
+          <li class="gallery-hypotheses__item">
+            <strong>Панель быстрых действий.</strong> Гипотеза: если вынести
+            самые частые операции (платёж, счёт, выписка) в закреплённую панель,
+            путь до целевого действия сократится, а доля повторных операций
+            вырастет. Проверяли состав и приоритет действий, а также дали
+            возможность самостоятельной настройки панели.
+          </li>
+          <li class="gallery-hypotheses__item">
+            <strong>Количество и качество баннерных мест.</strong> Гипотеза: если
+            ограничить число баннеров и задать прозрачные правила ротации и
+            приоритета, главная не превратится в рекламный каталог, а внимание и
+            доверие к странице вырастут. Все процессы согласования проходили в
+            спорах с отделом сейлов, который стремился максимально обогатить
+            главную точками продаж (что изначально было не лучшей идеей с учётом
+            типа наших пользователей). В итоге искала и находила баланс между
+            коммерческими задачами и задачами конечного пользователя.
+          </li>
+          <li class="gallery-hypotheses__item">
+            <strong>Ghost-баннеры.</strong> Гипотеза: деликатный слот-"призрак",
+            который не перетягивает внимание и раскрывается по контексту,
+            сохранит промо-возможности, не ломая основной сценарий.
+          </li>
+          <li class="gallery-hypotheses__item">
+            <strong>Карусель продуктов.</strong> Гипотеза: карусель продуктов,
+            содержащая особенно выгодные предложения в виде подарка.
+          </li>
+        </ol>
+        <div class="gallery-grid gallery-grid--process gallery-grid--wide" data-reveal>
+          <figure class="gallery-item">
+            <div class="gallery-card">
+              <img src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/widgets/Product%20offers.png" alt="Виджет продуктовых предложений на главной странице модуля МСБ ГПБ" width="1376" height="364" loading="lazy" decoding="async" />
+            </div>
+          </figure>
+        </div>
+      </div>
+
+      <div class="gallery-group" aria-labelledby="group-patterns-title">
+        <h3 class="gallery-group__title" id="group-patterns-title">Паттерны и дизайн-система</h3>
+        <p class="gallery-group__subtitle">
+          Помимо Главной и основных разделов полноценно описывались
+          повторяющиеся блоки, элементы дизайн-системы и анимации, которых не
+          было в базовой ДС, используемой при создании интерфейса.
+          Таким образом, была создана отдельная ДС и отдельный файл паттернов
+          МСБ.
+        </p>
+        <div class="gallery-grid gallery-grid--process" data-reveal>
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-flat data-gallery-src="Mockups/5_GPB%20SME/1_Flow/3_process/3_Animations.png" aria-label="Открыть схему анимаций">
+              <img src="Mockups/5_GPB%20SME/1_Flow/3_process/3_Animations.png" alt="Анимации и переходы на главной странице модуля МСБ ГПБ" width="2960" height="1047" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/3_process/3_DS%20elements.png" aria-label="Открыть элементы дизайн-системы">
+              <img src="Mockups/5_GPB%20SME/1_Flow/3_process/3_DS%20elements.png" alt="Элементы дизайн-системы, использованные на главной странице" width="2960" height="3820" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/3_process/3_Patterns.png" aria-label="Открыть паттерны главной страницы">
+              <img src="Mockups/5_GPB%20SME/1_Flow/3_process/3_Patterns.png" alt="Паттерны и повторяющиеся блоки главной страницы" width="2960" height="2760" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+      </div>
+
+      <div class="gallery-group gallery-group--text-only" aria-labelledby="group-supervision-title">
+        <h3 class="gallery-group__title" id="group-supervision-title">Авторский надзор</h3>
+        <p class="gallery-group__subtitle">
+          Стандартное сопровождение реализации:
+        </p>
+        <ul class="screen-list">
+          <li>консультирование команд разработки, помощь в принятии решений (в частности при появлении ограничений и других нюансов);</li>
+          <li>регулярные дизайн-ревью, выявление и документирование расхождений с макетами, снижение количества визуальных дефектов на проде;</li>
+          <li>определение ошибочных решений и точек роста.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="screen-footer">
+      <div class="screen-footer__inner">
+        <a class="screen-footer__link" href="gpb-sme.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m11 18-6-6 6-6" />
+          </svg>
+          Вернуться
+        </a>
+        <span class="screen-footer__mark">Евгения Ланде</span>
+      </div>
+    </footer>
+  </main>
+
+  <button type="button" class="to-top" aria-label="Наверх">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V6" />
+      <path d="m6 12 6-6 6 6" />
+    </svg>
+  </button>
+
+  <dialog class="lightbox" aria-label="Просмотр экрана">
+    <button type="button" class="lightbox__close" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="m6 6 12 12" />
+        <path d="m18 6-12 12" />
+      </svg>
+    </button>
+    <img class="lightbox__img" src="" alt="" />
+  </dialog>
+
+  <script src="project.js"></script>
+  <script>
+    (function () {
+      var items = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+
+      if (!('IntersectionObserver' in window)) {
+        items.forEach(function (item) { item.classList.add('is-visible'); });
+        return;
+      }
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -4% 0px' });
+
+      items.forEach(function (item) { observer.observe(item); });
+    })();
+  </script>
+</body>
+</html>

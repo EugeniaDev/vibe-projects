@@ -1,0 +1,137 @@
+/* =========================================================
+   Новый стиль сайта (v2 / v3)
+   Пыльно-розовый градиент в первой секции, который уже к началу
+   второго экрана уходит в явное затемнение и чёрный — как на референсе.
+   Подключается после основных стилей страницы и перекрывает их.
+   ========================================================= */
+
+:root {
+  --accent: #e6b3bd;
+  --accent-deep: #a05d6d;
+  --pink: #d97a92;
+  --bg-0: #060607;
+  --bg-1: #1a1016;
+  --bg-2: #2a1a22;
+}
+
+body {
+  position: relative;
+  background: var(--bg-0);
+}
+
+/* Фон: розовый градиент сверху -> бордовый -> чёрный */
+.bg {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(1100px 640px at 66% -8%, rgba(240, 178, 188, 0.55) 0%, rgba(205, 132, 147, 0.18) 44%, rgba(7, 7, 8, 0) 72%),
+    radial-gradient(900px 720px at 16% 2%, rgba(196, 124, 140, 0.42) 0%, rgba(7, 7, 8, 0) 70%),
+    linear-gradient(180deg,
+      #9d5b69 0px,
+      #a96471 150px,
+      #985462 330px,
+      #74404f 500px,
+      #4a2b36 660px,
+      #251920 800px,
+      #100d10 920px,
+      #08080a 1080px,
+      #060607 100%);
+}
+
+/* Виньетка: мягко притемняет края градиента, как на фотографии */
+.bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 85% at 50% 0%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.34) 100%);
+  pointer-events: none;
+}
+
+.bg::after { opacity: 0.055; }
+
+.aurora { opacity: 0.4; }
+
+.aurora span:nth-child(1) {
+  background: radial-gradient(circle, rgba(240, 176, 190, 0.28), rgba(240, 176, 190, 0) 66%);
+}
+
+.aurora span:nth-child(2) {
+  background: radial-gradient(circle, rgba(198, 118, 146, 0.24), rgba(198, 118, 146, 0) 68%);
+}
+
+.aurora span:nth-child(3) {
+  background: radial-gradient(circle, rgba(140, 84, 116, 0.2), rgba(140, 84, 116, 0) 68%);
+}
+
+.spotlight {
+  background: radial-gradient(circle, rgba(255, 214, 222, 0.09), rgba(255, 214, 222, 0) 62%);
+}
+
+.site-header.is-scrolled { background: rgba(8, 6, 9, 0.5); }
+
+.nav a { color: rgba(255, 246, 248, 0.76); }
+
+.nav a:hover,
+.nav a:focus-visible {
+  /* Оставляем текст белым, чтобы он не сливался с фоном;
+     состояние наведения читается за счёт свечения */
+  color: #fff;
+  text-shadow:
+    0 0 12px rgba(230, 179, 189, 0.55),
+    0 0 26px rgba(230, 179, 189, 0.3);
+}
+
+.nav a.is-active { color: #fff; }
+
+.icon-link { color: rgba(255, 246, 248, 0.66); }
+
+/* Кнопки и акцентные элементы */
+.btn { background: var(--accent-deep); }
+
+.btn:hover {
+  box-shadow: 0 20px 44px -16px rgba(230, 179, 189, 0.55);
+}
+
+.tile.dark:hover {
+  box-shadow: 0 34px 66px -24px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(230, 179, 189, 0.35);
+}
+
+.mail-card__button:hover,
+.mail-card__button:focus-visible {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+}
+
+.page-footer { color: rgba(238, 228, 231, 0.62); }
+
+.showcase {
+  scrollbar-color: rgba(230, 179, 189, 0.6) rgba(255, 255, 255, 0.06);
+}
+
+.showcase__gallery::-webkit-scrollbar-thumb {
+  background: rgba(230, 179, 189, 0.6);
+}
+
+/* ---------- Градиентная полоса прогресса прокрутки ---------- */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 3px;
+  z-index: 70;
+  pointer-events: none;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(
+    90deg,
+    #a05d6d 0%,
+    #d97a92 34%,
+    #e6b3bd 68%,
+    #f6d7de 100%
+  );
+  box-shadow:
+    0 0 12px rgba(230, 179, 189, 0.55),
+    0 0 26px rgba(217, 122, 146, 0.35);
+  will-change: width;
+}

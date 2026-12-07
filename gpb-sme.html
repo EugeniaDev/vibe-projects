@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Модуль MSB GPB — GPB SME — Евгения Ланде</title>
+<meta name="description" content='Кейс "Модуль MSB GPB": интернет-банк для малого и среднего бизнеса — исследование, дизайн-система и паттерны, запуск MVP. Опыт Евгении Ланде, Lead Product Designer.' />
+<link rel="stylesheet" href="fonts.css" />
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="project.css" />
+<link rel="stylesheet" href="footer.css" />
+<link rel="stylesheet" href="theme-v2.css" />
+<link rel="stylesheet" href="social.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="spotlight" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="index.html">Главная</a>
+        <a href="ozon.html">Ozon</a>
+        <a href="vtb.html">VTB</a>
+        <a href="inno.html">Т1</a>
+        <a href="gpb-sme.html" class="is-active" aria-current="page">GPB SMB</a>
+        <a href="gpb-le.html">GPB LE</a>
+      </nav>
+      <div class="socials">
+        <a class="icon-link" href="https://t.me/eugenialande" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.2 3.4 2.9 10.7l6 2.2 2.2 5.9 3-3.8 4.3 3.2z" />
+            <path d="M8.9 12.9 21.2 3.4" />
+          </svg>
+        </a>
+        <a class="icon-link" href="mailto:eugenia.a.dev@gmail.com" data-copy-email="eugenia.a.dev@gmail.com" aria-label="Скопировать почту">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.6" y="4.6" width="18.8" height="14.8" rx="2.6" />
+            <path d="m3.6 6.6 8.4 6 8.4-6" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="case-hero" id="about">
+      <nav class="case-subnav case-subnav--hidden" aria-label="Разделы кейса">
+        <div class="case-subnav__inner">
+          <a href="#about" class="case-subnav__item is-active" aria-current="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20.4 4.9 13.2a4.6 4.6 0 0 1 6.5-6.5l.6.6.6-.6a4.6 4.6 0 0 1 6.5 6.5z" />
+            </svg>
+            О проекте
+          </a>
+        </div>
+      </nav>
+
+      <div class="case-hero__text">
+        <h1 class="case-hero__title case-hero__title--subtitle">
+          <span class="line"><span>Модуль</span></span>
+          <span class="line"><span>MSB GPB</span></span>
+        </h1>
+
+        <p class="case-hero__subtitle">Интернет-банк для<br />Малого и среднего бизнеса</p>
+
+      </div>
+    </section>
+
+    <section class="ozon-about gpb-sme-about" id="product">
+      <div class="gpb-sme-about__main">
+        <article class="ozon-card ozon-card--story">
+          <header class="ozon-card__head">
+            <h2 class="ozon-card__title">О продукте</h2>
+          </header>
+
+          <div class="ozon-story">
+            <section class="ozon-story__block">
+              <p>
+                МСБ — это отдельный сегмент интернет-банка. По целям и сценариям
+                он сильно отличается от уже существующего сегмента КиК:
+                предпринимателю нужен удобный ежедневный банкинг, а не сложная
+                банковская логика.
+              </p>
+              <p>
+                Интернет-банк для МСБ должен быть интуитивным, поддерживать
+                ежедневную работу без наличия специальных знаний и давать
+                максимально быстрый доступ к основным функциям. Другими словами,
+                Daily Banking для предпринимателя и цифровой помощник.
+              </p>
+            </section>
+
+            <section class="ozon-story__block">
+              <h3 class="gpb-sme-about__subtitle">Цели</h3>
+              <p>Отделение сегмента дало возможность:</p>
+
+              <ul class="ozon-list">
+                <li>Создавать быстрый доступ к ключевым операциям: платежи, выписки, шаблоны, продукты, эквайринг.</li>
+                <li>Фокусироваться на мобильных устройствах и адаптиве, соблюдая консистентность решений с уже существующим приложением на Android.</li>
+                <li>Адаптироваться под конкретные задачи предпринимателей (от ИП до небольших компаний), увеличивая лояльность клиентов.</li>
+                <li>Делать CJM, где мы ведём клиента по шагам до продажи. Уменьшение вариативности в выборе дало возможность таргетировать принятие решения и повышать продажи.</li>
+              </ul>
+            </section>
+          </div>
+        </article>
+      </div>
+
+      <div class="ozon-tiles ozon-tiles--two">
+        <a class="ozon-card ozon-tile ozon-tile--link" href="gpb-sme-main-page.html" aria-label='Открыть страницу "Процесс разработки"'>
+          <div class="ozon-tile__head">
+            <h3 class="ozon-tile__title">Процесс разработки</h3>
+            <span class="ozon-tile__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </span>
+          </div>
+          <p class="ozon-tile__subtitle">Прототип, планирование и согласование дизайн-процесса</p>
+        </a>
+
+        <a class="ozon-card ozon-tile ozon-tile--link ozon-tile--accent" href="gpb-sme-details.html" aria-label='Открыть страницу "Детализация макетов"'>
+          <div class="ozon-tile__head">
+            <h3 class="ozon-tile__title">Детализация макетов</h3>
+            <span class="ozon-tile__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </span>
+          </div>
+          <p class="ozon-tile__subtitle">Основные экраны "до" и "после": что изменилось и почему</p>
+          <span class="ozon-tile__badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v4" />
+              <path d="M12 17v4" />
+              <path d="M3 12h4" />
+              <path d="M17 12h4" />
+              <path d="m5.6 5.6 2.8 2.8" />
+              <path d="m15.6 15.6 2.8 2.8" />
+              <path d="m18.4 5.6-2.8 2.8" />
+              <path d="m8.4 15.6-2.8 2.8" />
+            </svg>
+            Before / After
+          </span>
+        </a>
+
+        <a class="ozon-card ozon-tile ozon-tile--link" href="gpb-sme-results.html" aria-label='Открыть страницу "Результаты и планы"'>
+          <div class="ozon-tile__head">
+            <h3 class="ozon-tile__title">Результаты и планы</h3>
+            <span class="ozon-tile__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </span>
+          </div>
+          <p class="ozon-tile__subtitle">Итоги создания модуля, Markswebb и дальнейшее развитие</p>
+        </a>
+
+        <a class="ozon-card ozon-tile ozon-tile--link" href="gpb-sme-ai.html" aria-label='Открыть страницу "AI в работе"'>
+          <div class="ozon-tile__head">
+            <h3 class="ozon-tile__title">AI в работе</h3>
+            <span class="ozon-tile__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </span>
+          </div>
+          <p class="ozon-tile__subtitle">Подходы, преимущества и методы использования</p>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="page-footer">
+    <div class="page-footer__inner">
+      <p class="page-footer__credit">Create with <span class="page-footer__heart" aria-hidden="true">🤎</span> by Eugenia Lande</p>
+      <p class="page-footer__year">© 2026</p>
+    </div>
+  </footer>
+
+  <script src="project.js"></script>
+  <script src="social.js"></script>
+</body>
+</html>

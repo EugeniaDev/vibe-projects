@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>О проекте — VTB Kometa — Евгения Ланде</title>
+<meta name="description" content="VTB Kometa: информация о проекте — опыт Евгении Ланде, Senior Product Designer." />
+<link rel="stylesheet" href="fonts.css" />
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="project-screen.css" />
+<style>
+  /* Страница без верхней навигации — уменьшаем отступ, рассчитанный под неё */
+  .screen-hero { padding-top: clamp(48px, 8vh, 88px); }
+
+  @media (max-width: 760px) {
+    .screen-hero { padding-top: clamp(48px, 10vh, 72px); }
+  }
+
+  /* ---------- Группы в стилистике "Процесс разработки" ---------- */
+  .gallery-group {
+    --shot-gap: clamp(10px, 1.2vw, 16px);
+  }
+
+  .gallery-group + .gallery-group {
+    margin-top: clamp(36px, 4.5vw, 64px);
+  }
+
+  .gallery-group__title {
+    margin: 0 0 clamp(8px, 1vw, 12px);
+    font-size: clamp(24px, 2.6vw, 36px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .gallery-group__subtitle {
+    margin: 0 0 clamp(16px, 1.8vw, 24px);
+    max-width: 68ch;
+    font-size: clamp(15px, 1.2vw, 18px);
+    line-height: 1.6;
+    letter-spacing: -0.005em;
+    color: #5f6168;
+  }
+
+  /* Подписи Исходные данные / Результат */
+  .gallery-group__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: clamp(20px, 2.4vw, 30px) 0 clamp(10px, 1.1vw, 14px);
+    font-size: clamp(10px, 0.82vw, 12px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9b9ca2;
+  }
+
+  .gallery-group__head + .gallery-group__label {
+    margin-top: clamp(16px, 1.8vw, 22px);
+  }
+
+  /* Списки внутри групп */
+  .gallery-group .screen-list {
+    margin-top: clamp(12px, 1.4vw, 18px);
+  }
+
+  /* Акцентная строка результата */
+  .gallery-group__result {
+    margin: clamp(14px, 1.6vw, 20px) 0 0;
+    max-width: 68ch;
+    font-size: clamp(15px, 1.2vw, 18px);
+    line-height: 1.6;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+  }
+
+  /* Текстовая подгруппа без изображений */
+  .gallery-group--text-only .gallery-group__subtitle {
+    margin-bottom: 0;
+  }
+
+  .gallery-group--text-only .gallery-group__label + .gallery-group__subtitle {
+    margin-bottom: 0;
+  }
+
+  /* ---------- Симметричная плитка превью ---------- */
+  /* Флекс-плитка центрирует неполные ряды, поэтому группы
+     выглядят симметрично */
+  .gallery-group__shots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--shot-gap);
+    margin-top: clamp(16px, 1.8vw, 24px);
+    --cols: 3;
+    --cols-effective: var(--cols);
+  }
+
+  /* Количество колонок по количеству изображений в группе:
+     1 → превью на всю ширину контентной зоны,
+     2 → в одну строку, 3 → в одну строку,
+     4 → в одну строку, 6 → по 3 в две строки.
+     Для 7 изображений подобрана ближайшая ровная раскладка */
+  .gallery-group__shots--cols-1 { --cols: 1; }
+  .gallery-group__shots--cols-2 { --cols: 2; }
+  .gallery-group__shots--cols-3 { --cols: 3; }
+  .gallery-group__shots--cols-4 { --cols: 4; }
+  .gallery-group__shots--cols-6 { --cols: 3; }
+  .gallery-group__shots--cols-7 { --cols: 4; }
+
+  /* Все превью одинаковой пропорции и обрезкой по центру.
+     Полный экран открывается по клику в лайтбоксе */
+  .gallery-group__shot {
+    flex: 0 0 calc((100% - (var(--cols-effective) - 1) * var(--shot-gap)) / var(--cols-effective));
+    margin: 0;
+    min-width: 0;
+    aspect-ratio: 4 / 3;
+    border-radius: clamp(10px, 1vw, 14px);
+    background: linear-gradient(160deg, #f7f7f8 0%, #ededef 100%);
+    overflow: hidden;
+    box-shadow:
+      0 16px 32px -26px rgba(0, 0, 0, 0.35),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.035);
+  }
+
+  .gallery-group__shot .gallery-card {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border-radius: inherit;
+    background: transparent;
+    box-shadow: none;
+    aspect-ratio: auto;
+  }
+
+  .gallery-group__shot .gallery-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: inherit;
+    background: transparent;
+  }
+
+  .gallery-group__shot .gallery-card:hover,
+  .gallery-group__shot .gallery-card:focus-visible {
+    transform: none;
+    box-shadow: inset 0 0 0 2px rgba(17, 18, 20, 0.14);
+  }
+
+  .gallery-group__shot .gallery-card:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--red);
+  }
+
+  .gallery-group__shot .gallery-card:hover img,
+  .gallery-group__shot .gallery-card:focus-visible img {
+    transform: none;
+  }
+
+  /* Одиночное изображение растягивается на всю ширину контентной зоны
+     и сохраняет собственную пропорцию вместо обрезки под 4 / 3 */
+  .gallery-group__shots--cols-1 .gallery-group__shot {
+    aspect-ratio: auto;
+  }
+
+  .gallery-group__shots--cols-1 .gallery-group__shot .gallery-card img {
+    height: auto;
+    object-fit: contain;
+  }
+
+  /* Адаптивность плитки: на узких экранах количество колонок уменьшается */
+  @media (max-width: 1024px) {
+    .gallery-group__shots {
+      --cols-effective: min(var(--cols), 3);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .gallery-group__shots {
+      --cols-effective: min(var(--cols), 2);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .gallery-group__shots {
+      --cols-effective: min(var(--cols), 1);
+    }
+  }
+
+  /* ---------- Строка заголовка раздела ---------- */
+  .gallery-group__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(16px, 2.4vw, 32px);
+    flex-wrap: wrap;
+    margin: 0 0 clamp(8px, 1vw, 12px);
+  }
+
+  .gallery-group__head .gallery-group__title {
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* ---------- Чипсы-переключатель разделов над заголовком ---------- */
+  .section-chips {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 clamp(32px, 4vw, 48px);
+  }
+
+  .section-chips__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    padding: clamp(8px, 0.8vw, 10px) clamp(14px, 1.4vw, 18px);
+    border: 1px solid rgba(17, 18, 20, 0.12);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: clamp(13px, 1.05vw, 15px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 0.25s var(--ease),
+      color 0.25s var(--ease),
+      border-color 0.25s var(--ease),
+      box-shadow 0.25s var(--ease),
+      transform 0.25s var(--ease);
+  }
+
+  .section-chips__chip:hover {
+    background: rgba(17, 18, 20, 0.06);
+  }
+
+  .section-chips__chip:active {
+    transform: scale(0.97);
+  }
+
+  .section-chips__chip:focus-visible {
+    outline: 2px solid #1c1f26;
+    outline-offset: 2px;
+  }
+
+  .section-chips__chip.is-active,
+  .section-chips__chip[aria-selected="true"] {
+    background: #1c1f26;
+    border-color: #1c1f26;
+    color: #fff;
+    box-shadow:
+      0 14px 30px -18px rgba(0, 0, 0, 0.85),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  /* Показываем только выбранную секцию (без JS видны все) */
+  .js .gallery-group[data-tab-panel]:not(.is-active) {
+    display: none;
+  }
+
+  .js .gallery-group[data-tab-panel].is-active {
+    margin-top: 0;
+    animation: section-in 0.5s var(--ease) both;
+  }
+
+  @keyframes section-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js .gallery-group[data-tab-panel].is-active {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .gallery-group__head {
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    /* На узких экранах чипсы листаются горизонтально */
+    .section-chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: clamp(24px, 6vw, 32px);
+      padding-bottom: 2px;
+    }
+
+    .section-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .section-chips__chip {
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+  }
+</style>
+<link rel="stylesheet" href="theme-v2-light.css" />
+</head>
+<body>
+  <main class="screen-main">
+    <section class="screen-hero" aria-labelledby="project-title">
+      <div class="screen-hero__inner">
+        <button type="button" class="screen-back" data-back data-back-href="vtb.html" aria-label="Закрыть страницу и вернуться к VTB">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m11 6-6 6 6 6" />
+          </svg>
+        </button>
+
+        <h1 class="screen-title" id="project-title">О проекте</h1>
+        <div class="screen-subtitle-row">
+          <p class="screen-subtitle">VTB Kometa</p>
+          <span class="screen-readtime" aria-label="Время чтения: 7 минут">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7.5V12l3 2" />
+            </svg>
+            <span>7 мин</span>
+          </span>
+        </div>
+
+        <hr class="screen-divider" />
+
+        <div class="meta-grid" data-reveal>
+          <div class="meta-col">
+            <section class="meta-block">
+              <h2 class="meta-block__label">Инструменты</h2>
+              <p class="meta-block__value">Figma</p>
+              <p class="meta-block__value">Notion</p>
+              <p class="meta-block__value">Jira</p>
+              <p class="meta-block__value">Confluence</p>
+            </section>
+
+            <section class="meta-block">
+              <h2 class="meta-block__label">Сроки</h2>
+              <p class="meta-block__value">2023 — 2025</p>
+            </section>
+          </div>
+
+          <div class="meta-col">
+            <section class="meta-block">
+              <h2 class="meta-block__label">Описание</h2>
+              <p class="meta-block__value">
+                VTB Kometa — платформа создания, развёртывания и поддержки
+                корпоративных интернет-сайтов банка: Enterprise-аналог Tilda
+                с конструктором страниц и меню, медиахранилищем и собственной
+                дизайн-системой.
+              </p>
+            </section>
+
+            <section class="meta-block">
+              <h2 class="meta-block__label">Контекст</h2>
+              <p class="meta-block__value meta-block__value--muted">
+                Платформа развивается как продукт для внешнего рынка: на ней
+                собирают сайты разные банки и подразделения группы. Разделы
+                появлялись в разные периоды и собирались разными дизайнерами,
+                поэтому интерфейс накопил несогласованность визуала и паттернов,
+                неактуальные настройки и нерациональное использование пространства.
+              </p>
+              <p class="meta-block__value meta-block__value--muted">
+                Мы пересобрали ключевые разделы — главную, управление страницами,
+                медиахранилище, конструктор меню, публикации, структуру и настройки
+                платформы — на компонентах единой дизайн-системы. Это ускорило
+                сборку страниц, упростило поиск данных и позволило гибко
+                настраивать интерфейс под роль пользователя.
+              </p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="gallery" aria-label="Материалы о проекте">
+      <div class="section-chips" role="tablist" aria-label="Разделы проекта">
+        <button type="button" class="section-chips__chip is-active" role="tab" id="tab-main" aria-selected="true" aria-controls="section-main" data-section-chip>Главная</button>
+        <button type="button" class="section-chips__chip" role="tab" id="tab-pages" aria-selected="false" aria-controls="section-pages" tabindex="-1" data-section-chip>Управление страницами</button>
+        <button type="button" class="section-chips__chip" role="tab" id="tab-storage" aria-selected="false" aria-controls="section-storage" tabindex="-1" data-section-chip>Медиахранилище</button>
+        <button type="button" class="section-chips__chip" role="tab" id="tab-menu" aria-selected="false" aria-controls="section-menu" tabindex="-1" data-section-chip>Конструктор меню</button>
+        <button type="button" class="section-chips__chip" role="tab" id="tab-publications" aria-selected="false" aria-controls="section-publications" tabindex="-1" data-section-chip>Публикации</button>
+        <button type="button" class="section-chips__chip" role="tab" id="tab-structure" aria-selected="false" aria-controls="section-structure" tabindex="-1" data-section-chip>Структура</button>
+        <button type="button" class="section-chips__chip" role="tab" id="tab-platform" aria-selected="false" aria-controls="section-platform" tabindex="-1" data-section-chip>Настройка платформы</button>
+      </div>
+
+      <div class="gallery-group is-active" id="section-main" role="tabpanel" data-tab-panel aria-labelledby="tab-main">
+        <div class="gallery-group__head">
+          <h3 class="gallery-group__title" id="group-main-title">Главная</h3>
+        </div>
+
+        <p class="gallery-group__label">Исходные данные</p>
+        <p class="gallery-group__subtitle">Стартовая страница приложения содержит минимальное количество полезной информации, она не функциональна и выглядит непривлекательно</p>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-1" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/1_Main/Before/Web.png" aria-label="Открыть: Главная страница до редизайна">
+              <img src="Mockups/3_Vtb/1_Main/Before/Web.png" alt="Главная страница VTB Kometa до редизайна: стартовый экран с минимальным количеством информации" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+
+        <p class="gallery-group__label">
+          Результат
+        </p>
+        <ul class="screen-list">
+          <li>Стартовая страница обогащена полезной информацией и статистикой</li>
+          <li>Данные и возможности <strong>варьируются в зависимости от роли</strong> юзера</li>
+          <li>Есть возможность настройки главного экрана под себя (вывод быстрых действий, возможность смены положения виджетов, скрытие неактуальных для пользователя блоков)</li>
+          <li>Выделена локация для онбординга вывода и рекламных баннеров</li>
+        </ul>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-2" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/1_Main/After/Web-0.png" aria-label="Открыть: Главная страница после редизайна, экран 1">
+              <img src="Mockups/3_Vtb/1_Main/After/Web-0.png" alt="Главная страница VTB Kometa после редизайна: полезная информация и статистика" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/1_Main/After/Web-1.png" aria-label="Открыть: Главная страница после редизайна, экран 2">
+              <img src="Mockups/3_Vtb/1_Main/After/Web-1.png" alt="Главная страница VTB Kometa после редизайна: настройка экрана под роль пользователя" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+      </div>
+
+      <div class="gallery-group" id="section-pages" role="tabpanel" data-tab-panel aria-labelledby="tab-pages">
+        <div class="gallery-group__head">
+          <h3 class="gallery-group__title" id="group-pages-title">Управление страницами</h3>
+        </div>
+
+        <p class="gallery-group__label">Исходные данные</p>
+        <p class="gallery-group__subtitle">Основная рабочая зона собрана на стороннем конструкторе, который не позволяет влиять на внешний вид интерфейса, а также имеет множество ограничений. Разделы собирали разные дизайнеры в разные периоды времени, в следствие чего выявлен ряд стандартных проблем:</p>
+        <ul class="screen-list">
+          <li>Отсутствие унификации в визуале и используемых паттернах</li>
+          <li>Неграмотное использование пространства, некорректное расположение данных в интерфейсе, что усложняет их поиск</li>
+          <li>Есть неактуальные подразделы и настройки, которыми юзеры уже не пользуются</li>
+        </ul>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-6" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/2_Page%20settings/Before/Web-0.png" aria-label="Открыть: Управление страницами до редизайна, экран 1">
+              <img src="Mockups/3_Vtb/2_Page%20settings/Before/Web-0.png" alt="Управление страницами до редизайна, экран 1" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/2_Page%20settings/Before/Web-1.png" aria-label="Открыть: Управление страницами до редизайна, экран 2">
+              <img src="Mockups/3_Vtb/2_Page%20settings/Before/Web-1.png" alt="Управление страницами до редизайна, экран 2" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/2_Page%20settings/Before/Web-2.png" aria-label="Открыть: Управление страницами до редизайна, экран 3">
+              <img src="Mockups/3_Vtb/2_Page%20settings/Before/Web-2.png" alt="Управление страницами до редизайна, экран 3" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/2_Page%20settings/Before/Web-3.png" aria-label="Открыть: Управление страницами до редизайна, экран 4">
+              <img src="Mockups/3_Vtb/2_Page%20settings/Before/Web-3.png" alt="Управление страницами до редизайна, экран 4" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/2_Page%20settings/Before/Web-4.png" aria-label="Открыть: Управление страницами до редизайна, экран 5">
+              <img src="Mockups/3_Vtb/2_Page%20settings/Before/Web-4.png" alt="Управление страницами до редизайна, экран 5" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/2_Page%20settings/Before/Web-5.png" aria-label="Открыть: Управление страницами до редизайна, экран 6">
+              <img src="Mockups/3_Vtb/2_Page%20settings/Before/Web-5.png" alt="Управление страницами до редизайна, экран 6" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+
+        <p class="gallery-group__label">
+          Результат
+        </p>
+        <p class="gallery-group__subtitle">Пересборка интерфейса с использованием компонентов предложенной внутренней дизайн-системы, что позволяет гибко настраивать интерфейс под нужды Банка, оперативно актуализировать и добавлять любые необходимые блоки. Закрыт ряд заявленных проблем:</p>
+        <ul class="screen-list">
+          <li>Все приведено к унификации, сформированы паттерны для дальнейшей разработки и поддержки системы</li>
+          <li>Использование пространства: сформирована удобная страница с виджетами, информация сгруппирована должным образом, неактуальные настройки удалены из интерфейса</li>
+        </ul>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-2" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/2_Page%20settings/After/Web-0.png" aria-label="Открыть: Управление страницами после редизайна, экран 1">
+              <img src="Mockups/3_Vtb/2_Page%20settings/After/Web-0.png" alt="Управление страницами после редизайна, экран 1" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/2_Page%20settings/After/Web-1.png" aria-label="Открыть: Управление страницами после редизайна, экран 2">
+              <img src="Mockups/3_Vtb/2_Page%20settings/After/Web-1.png" alt="Управление страницами после редизайна, экран 2" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+
+        <p class="gallery-group__result">Вышеописанные манипуляции позволили ускорить процесс создания страниц, теперь пользователи быстрее находят и настраивают необходимые им параметры</p>
+      </div>
+
+      <div class="gallery-group" id="section-storage" role="tabpanel" data-tab-panel aria-labelledby="tab-storage">
+        <div class="gallery-group__head">
+          <h3 class="gallery-group__title" id="group-storage-title">Медиахранилище</h3>
+        </div>
+
+        <p class="gallery-group__label">Исходные данные</p>
+        <ul class="screen-list">
+          <li>Пространство раздела используется нерационально, неэффективно</li>
+          <li>Поиск часто срабатывает некорректно, ищет только по открытой вкладке</li>
+          <li>3 primary-кнопки на экране размывают фокус — необходима визуальная иерархия</li>
+          <li>Сложность при работе с быстрыми действиями внутри карточки файла и считыванием информации в ней в целом, наличие неактуальных действий</li>
+          <li>Нет унификации в используемых компонентах</li>
+        </ul>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-2" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/3_Storage/Before/Web-0.png" aria-label="Открыть: Медиахранилище до редизайна, экран 1">
+              <img src="Mockups/3_Vtb/3_Storage/Before/Web-0.png" alt="Медиахранилище до редизайна, экран 1" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/3_Storage/Before/Web-1.png" aria-label="Открыть: Медиахранилище до редизайна, экран 2">
+              <img src="Mockups/3_Vtb/3_Storage/Before/Web-1.png" alt="Медиахранилище до редизайна, экран 2" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+
+        <p class="gallery-group__label">
+          Результат
+        </p>
+        <ul class="screen-list">
+          <li>Выделено баннерное место для иллюстраций и/или рекламы</li>
+          <li>Используется всё пространство раздела — теперь оно содержит три основные папки: административная “Страницы сайта”, песочница “Share” и "Избранное". Это <strong>позволило разграничить массивы информации</strong> в зависимости от типа юзеров, при необходимости скрывать определенные папки, не выводить полный скоп файлов как было ранее. Также добавлена краткая сводка по каждой папке хранилища для удобства.</li>
+          <li><strong>Поиск</strong> стал корректно отрабатывать и <strong>стал верхнеуровневым</strong>, что позволило быстро и более гибко находить искомые файлы</li>
+          <li>Выделена локация для онбординга и рекламных баннеров. Внутри карточек наведён порядок в контроллах — часто используемые действия вынесены, менее популярные по опросам и фидбеку спрятаны в кебаб</li>
+          <li>Все приведено к унификации как в компонентах, так и встречающихся паттернах</li>
+        </ul>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-6" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/3_Storage/After/Web-0.png" aria-label="Открыть: Медиахранилище после редизайна, экран 1">
+              <img src="Mockups/3_Vtb/3_Storage/After/Web-0.png" alt="Медиахранилище после редизайна, экран 1" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/3_Storage/After/Web-6.png" aria-label="Открыть: Медиахранилище после редизайна, экран 7">
+              <img src="Mockups/3_Vtb/3_Storage/After/Web-6.png" alt="Медиахранилище после редизайна, экран 7" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/3_Storage/After/Web-1.png" aria-label="Открыть: Медиахранилище после редизайна, экран 2">
+              <img src="Mockups/3_Vtb/3_Storage/After/Web-1.png" alt="Медиахранилище после редизайна, экран 2" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/3_Storage/After/Web-3.png" aria-label="Открыть: Медиахранилище после редизайна, экран 4">
+              <img src="Mockups/3_Vtb/3_Storage/After/Web-3.png" alt="Медиахранилище после редизайна, экран 4" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/3_Storage/After/Web-4.png" aria-label="Открыть: Медиахранилище после редизайна, экран 5">
+              <img src="Mockups/3_Vtb/3_Storage/After/Web-4.png" alt="Медиахранилище после редизайна, экран 5" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/3_Storage/After/Web-5.png" aria-label="Открыть: Медиахранилище после редизайна, экран 6">
+              <img src="Mockups/3_Vtb/3_Storage/After/Web-5.png" alt="Медиахранилище после редизайна, экран 6" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+      </div>
+
+      <div class="gallery-group" id="section-menu" role="tabpanel" data-tab-panel aria-labelledby="tab-menu">
+        <div class="gallery-group__head">
+          <h3 class="gallery-group__title" id="group-menu-title">Конструктор меню</h3>
+        </div>
+
+        <p class="gallery-group__label">Исходные данные</p>
+        <p class="gallery-group__subtitle">Пользователи в целом привыкли к текущей структуре, требуется небольшой редизайн с использованием новых компонентов и паттернов</p>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-1" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/4_Menu%20builder/Before/Web.jpg" aria-label="Открыть: Конструктор меню до редизайна">
+              <img src="Mockups/3_Vtb/4_Menu%20builder/Before/Web.jpg" alt="Конструктор меню до редизайна" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+
+        <p class="gallery-group__label">
+          Результат
+        </p>
+        <ul class="screen-list">
+          <li>Пересборка с учётом компонентов дизайн-системы и новых паттернов, что позволило привести раздел к унификации (как итог — ускорение разработки)</li>
+          <li>Скрыты неиспользуемые и некорректно срабатываемые функции</li>
+          <li>Ранее пользователи не могли обнаружить ряд действий, относящихся к элементу, поскольку они были вынесены наверх (при отсутствии массовых действий)</li>
+          <li>По фидбеку пользователей <strong>структура в целом стала считываться на порядок легче</strong> благодаря необходимым отступам и сформированным плашкам</li>
+        </ul>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-3" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/4_Menu%20builder/After/Web-0.png" aria-label="Открыть: Конструктор меню после редизайна, экран 1">
+              <img src="Mockups/3_Vtb/4_Menu%20builder/After/Web-0.png" alt="Конструктор меню после редизайна, экран 1" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/4_Menu%20builder/After/Web-1.png" aria-label="Открыть: Конструктор меню после редизайна, экран 2">
+              <img src="Mockups/3_Vtb/4_Menu%20builder/After/Web-1.png" alt="Конструктор меню после редизайна, экран 2" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/4_Menu%20builder/After/Web-2.png" aria-label="Открыть: Конструктор меню после редизайна, экран 3">
+              <img src="Mockups/3_Vtb/4_Menu%20builder/After/Web-2.png" alt="Конструктор меню после редизайна, экран 3" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+      </div>
+
+      <div class="gallery-group" id="section-publications" role="tabpanel" data-tab-panel aria-labelledby="tab-publications">
+        <div class="gallery-group__head">
+          <h3 class="gallery-group__title" id="group-publications-title">Публикации</h3>
+        </div>
+
+        <p class="gallery-group__label">Исходные данные</p>
+        <p class="gallery-group__subtitle">Ряд проблем уже были описаны выше на примере других разделов Так же в этом случае годами добавлялись подразделы по требованию бизнеса, при этом не проводился анализ актуальности сформированного списка, не проводились опросы действительно ли все выбранные типы должны выводиться</p>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-1" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/5_Publications/Before/Web.png" aria-label="Открыть: Публикации до редизайна">
+              <img src="Mockups/3_Vtb/5_Publications/Before/Web.png" alt="Публикации до редизайна" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+
+        <p class="gallery-group__label">
+          Результат
+        </p>
+        <p class="gallery-group__subtitle">Результат редизайна: унификация, переиспользование новых компонентов и паттернов, сокращение списка типов до актуального, переработка статусной модели</p>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-2" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/5_Publications/After/Web-0.png" aria-label="Открыть: Публикации после редизайна, экран 1">
+              <img src="Mockups/3_Vtb/5_Publications/After/Web-0.png" alt="Публикации после редизайна, экран 1" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/5_Publications/After/Web-1.png" aria-label="Открыть: Публикации после редизайна, экран 2">
+              <img src="Mockups/3_Vtb/5_Publications/After/Web-1.png" alt="Публикации после редизайна, экран 2" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+      </div>
+
+      <div class="gallery-group" id="section-structure" role="tabpanel" data-tab-panel aria-labelledby="tab-structure">
+        <div class="gallery-group__head">
+          <h3 class="gallery-group__title" id="group-structure-title">Структура</h3>
+        </div>
+
+        <p class="gallery-group__label">Исходные данные</p>
+        <p class="gallery-group__subtitle">Основные проблемы схожи по своей сути с предыдущими разделами</p>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-2" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/6_Structure/Before/Web.png" aria-label="Открыть: Структура до редизайна, экран 1">
+              <img src="Mockups/3_Vtb/6_Structure/Before/Web.png" alt="Структура до редизайна, экран 1" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/6_Structure/Before/Web-1.png" aria-label="Открыть: Структура до редизайна, экран 2">
+              <img src="Mockups/3_Vtb/6_Structure/Before/Web-1.png" alt="Структура до редизайна, экран 2" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+
+        <p class="gallery-group__label">
+          Результат
+        </p>
+        <p class="gallery-group__subtitle">Визуально структура претерпела изменения схожие с конструктором меню, поэтому дублировать основные изменения раздела я не буду. Помимо очевидного в этот раздел были добавлены новые фичи, такие как:</p>
+        <ul class="screen-list">
+          <li>Карточка быстрого просмотра данных в дровере, в которую подтягивается информация из раздела настроек</li>
+          <li>Корректировка не всем пользователям понятной статусной модели</li>
+          <li>Добавление <strong>счётчика пересборки страниц</strong>, транслирующего процесс в реальном времени и позволяющего на него влиять (новая фича)</li>
+        </ul>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-6" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/6_Structure/After/Web-0.png" aria-label="Открыть: Структура после редизайна, экран 1">
+              <img src="Mockups/3_Vtb/6_Structure/After/Web-0.png" alt="Структура после редизайна, экран 1" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/6_Structure/After/Web-1.png" aria-label="Открыть: Структура после редизайна, экран 2">
+              <img src="Mockups/3_Vtb/6_Structure/After/Web-1.png" alt="Структура после редизайна, экран 2" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/6_Structure/After/Web-2.png" aria-label="Открыть: Структура после редизайна, экран 3">
+              <img src="Mockups/3_Vtb/6_Structure/After/Web-2.png" alt="Структура после редизайна, экран 3" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/6_Structure/After/Web-3.png" aria-label="Открыть: Структура после редизайна, экран 4">
+              <img src="Mockups/3_Vtb/6_Structure/After/Web-3.png" alt="Структура после редизайна, экран 4" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/6_Structure/After/Web-4.png" aria-label="Открыть: Структура после редизайна, экран 5">
+              <img src="Mockups/3_Vtb/6_Structure/After/Web-4.png" alt="Структура после редизайна, экран 5" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/6_Structure/After/Web-5.png" aria-label="Открыть: Структура после редизайна, экран 6">
+              <img src="Mockups/3_Vtb/6_Structure/After/Web-5.png" alt="Структура после редизайна, экран 6" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+      </div>
+
+      <div class="gallery-group" id="section-platform" role="tabpanel" data-tab-panel aria-labelledby="tab-platform">
+        <div class="gallery-group__head">
+          <h3 class="gallery-group__title" id="group-platform-title">Настройка платформы</h3>
+        </div>
+
+        <p class="gallery-group__label">Исходные данные</p>
+        <p class="gallery-group__subtitle">Как правило, раздел доступен только администратору, в итоге для его роли выводилось порядка 2-3 разделов в меню и перегруженные “Настройки платформы”</p>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-2" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/7_Platform%20settings/Before/Web-0.png" aria-label="Открыть: Настройка платформы до редизайна, экран 1">
+              <img src="Mockups/3_Vtb/7_Platform%20settings/Before/Web-0.png" alt="Настройка платформы до редизайна, экран 1" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/7_Platform%20settings/Before/Web-1.png" aria-label="Открыть: Настройка платформы до редизайна, экран 2">
+              <img src="Mockups/3_Vtb/7_Platform%20settings/Before/Web-1.png" alt="Настройка платформы до редизайна, экран 2" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/7_Platform%20settings/Before/Web-2.png" aria-label="Открыть: Настройка платформы до редизайна, экран 3">
+              <img src="Mockups/3_Vtb/7_Platform%20settings/Before/Web-2.png" alt="Настройка платформы до редизайна, экран 3" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/7_Platform%20settings/Before/Web-3.png" aria-label="Открыть: Настройка платформы до редизайна, экран 4">
+              <img src="Mockups/3_Vtb/7_Platform%20settings/Before/Web-3.png" alt="Настройка платформы до редизайна, экран 4" width="1720" height="880" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+
+        <p class="gallery-group__label">
+          Результат
+        </p>
+        <p class="gallery-group__subtitle">Удалось создать полноценный <strong>интерфейс для конкретной роли</strong> “Администратор”:</p>
+        <ul class="screen-list">
+          <li>В меню вынесены основные крупные разделы</li>
+          <li>Удалены функциональности, потерявшие свою актуальность</li>
+          <li>Сформирована страница с виджетами для настройки проекта (ранее вся информация были представлена разными табами и вкладками, теперь всё расположено на 1 экране, что даёт возможность быстрой настройки и понимания ситуации в целом)</li>
+        </ul>
+
+        <div class="gallery-group__shots gallery-group__shots--cols-3" data-reveal>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/7_Platform%20settings/After/Web-0.png" aria-label="Открыть: Настройка платформы после редизайна, экран 1">
+              <img src="Mockups/3_Vtb/7_Platform%20settings/After/Web-0.png" alt="Настройка платформы после редизайна, экран 1" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/7_Platform%20settings/After/Web-1.png" aria-label="Открыть: Настройка платформы после редизайна, экран 2">
+              <img src="Mockups/3_Vtb/7_Platform%20settings/After/Web-1.png" alt="Настройка платформы после редизайна, экран 2" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/7_Platform%20settings/After/Web-2.png" aria-label="Открыть: Настройка платформы после редизайна, экран 3">
+              <img src="Mockups/3_Vtb/7_Platform%20settings/After/Web-2.png" alt="Настройка платформы после редизайна, экран 3" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/7_Platform%20settings/After/Web-3.png" aria-label="Открыть: Настройка платформы после редизайна, экран 4">
+              <img src="Mockups/3_Vtb/7_Platform%20settings/After/Web-3.png" alt="Настройка платформы после редизайна, экран 4" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/7_Platform%20settings/After/Web-4.png" aria-label="Открыть: Настройка платформы после редизайна, экран 5">
+              <img src="Mockups/3_Vtb/7_Platform%20settings/After/Web-4.png" alt="Настройка платформы после редизайна, экран 5" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+          <figure class="gallery-group__shot">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/3_Vtb/7_Platform%20settings/After/Web-6.png" aria-label="Открыть: Настройка платформы после редизайна, экран 7">
+              <img src="Mockups/3_Vtb/7_Platform%20settings/After/Web-6.png" alt="Настройка платформы после редизайна, экран 7" width="1720" height="1280" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <footer class="screen-footer">
+      <div class="screen-footer__inner">
+        <a class="screen-footer__link" href="vtb.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m11 18-6-6 6-6" />
+          </svg>
+          Вернуться
+        </a>
+        <span class="screen-footer__mark">Евгения Ланде</span>
+      </div>
+    </footer>
+  </main>
+
+  <button type="button" class="to-top" aria-label="Наверх">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V6" />
+      <path d="m6 12 6-6 6 6" />
+    </svg>
+  </button>
+
+  <dialog class="lightbox" aria-label="Просмотр экрана">
+    <button type="button" class="lightbox__close" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="m6 6 12 12" />
+        <path d="m18 6-12 12" />
+      </svg>
+    </button>
+    <img class="lightbox__img" src="" alt="" />
+  </dialog>
+
+  <script src="project.js"></script>
+  <script>
+    (function () {
+      var items = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+
+      if (!('IntersectionObserver' in window)) {
+        items.forEach(function (item) { item.classList.add('is-visible'); });
+        return;
+      }
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -4% 0px' });
+
+      items.forEach(function (item) { observer.observe(item); });
+    })();
+  </script>
+  <script>
+    /* Посекционное переключение: чипсы с названиями разделов над заголовком */
+    (function () {
+      var chips = Array.prototype.slice.call(document.querySelectorAll('[data-section-chip]'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('[data-tab-panel]'));
+      if (!chips.length || !panels.length) return;
+
+      var list = chips[0].parentNode;
+      var index = 0;
+
+      var render = function () {
+        panels.forEach(function (panel, i) {
+          panel.classList.toggle('is-active', i === index);
+        });
+
+        chips.forEach(function (chip, i) {
+          var active = i === index;
+          chip.classList.toggle('is-active', active);
+          chip.setAttribute('aria-selected', active ? 'true' : 'false');
+          chip.tabIndex = active ? 0 : -1;
+        });
+
+        /* Подкручиваем ленту чипсов к активному на узких экранах */
+        var chip = chips[index];
+        if (chip && list.scrollWidth > list.clientWidth) {
+          var left = chip.offsetLeft - (list.clientWidth - chip.offsetWidth) / 2;
+          if (list.scrollTo) {
+            list.scrollTo({ left: Math.max(left, 0), behavior: 'smooth' });
+          } else {
+            list.scrollLeft = Math.max(left, 0);
+          }
+        }
+
+      };
+
+      var select = function (target) {
+        if (target < 0 || target > panels.length - 1) return;
+        index = target;
+        render();
+      };
+
+      chips.forEach(function (chip, i) {
+        chip.addEventListener('click', function () { select(i); });
+      });
+
+      /* Стрелки, Home и End переключают чипсы, когда фокус на ленте */
+      list.addEventListener('keydown', function (event) {
+        var target = null;
+
+        if (event.key === 'ArrowRight') {
+          target = Math.min(index + 1, panels.length - 1);
+        } else if (event.key === 'ArrowLeft') {
+          target = Math.max(index - 1, 0);
+        } else if (event.key === 'Home') {
+          target = 0;
+        } else if (event.key === 'End') {
+          target = panels.length - 1;
+        } else {
+          return;
+        }
+
+        event.preventDefault();
+        select(target);
+        chips[index].focus();
+      });
+
+      render();
+    })();
+  </script>
+  <script>
+    /* Листание изображений блока стрелками клавиатуры в лайтбоксе */
+    (function () {
+      var lightbox = document.querySelector('.lightbox');
+      if (!lightbox) return;
+
+      var lightboxImg = lightbox.querySelector('.lightbox__img');
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-gallery-src]'));
+      if (!lightboxImg || !buttons.length) return;
+
+      var group = null;
+      var index = -1;
+
+      var isOpen = function () {
+        return lightbox.open || lightbox.hasAttribute('open');
+      };
+
+      /* Собираем все изображения того блока, в котором лежит открытое */
+      var collectGroup = function (button) {
+        var host = button.closest('.gallery-group__shots') || button.parentNode;
+        var list = [];
+
+        if (!host) return list;
+
+        var items = host.querySelectorAll('[data-gallery-src]');
+        for (var i = 0; i < items.length; i++) {
+          list.push(items[i]);
+        }
+
+        return list;
+      };
+
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          group = collectGroup(button);
+          index = group.indexOf(button);
+        });
+      });
+
+      var show = function (target) {
+        if (!target) return;
+
+        var source = target.getAttribute('data-gallery-src');
+        if (!source) return;
+
+        var thumb = target.querySelector('img');
+        lightboxImg.src = source;
+        lightboxImg.alt = thumb ? thumb.alt : '';
+      };
+
+      document.addEventListener('keydown', function (event) {
+        if (!isOpen() || !group || group.length < 2) return;
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+        event.preventDefault();
+
+        var step = event.key === 'ArrowRight' ? 1 : -1;
+        index = (index + step + group.length) % group.length;
+        show(group[index]);
+      });
+    })();
+  </script>
+</body>
+</html>

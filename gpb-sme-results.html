@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Результаты и планы — Модуль МСБ ГПБ — Евгения Ланде</title>
+<meta name="description" content="Результаты и планы модуля МСБ ГПБ: итоги MVP, доработки по исследованию Markswebb и приведение интерфейса к единой дизайн-системе." />
+<link rel="stylesheet" href="fonts.css" />
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="project-screen.css" />
+<style>
+  /* Страница без верхней навигации — уменьшаем отступ, рассчитанный под неё */
+  .screen-hero { padding-top: clamp(48px, 8vh, 88px); }
+
+  @media (max-width: 760px) {
+    .screen-hero { padding-top: clamp(48px, 10vh, 72px); }
+  }
+
+  /* Первая контентная секция идёт сразу после метаданных — задаём верхний отступ */
+  .screen-hero + .screen-section { padding-top: clamp(56px, 7vw, 96px); }
+
+  /* Отступ между заголовком раздела и описанием — как на странице inno-concept.html */
+  .screen-section__title + .screen-copy { margin-top: clamp(8px, 1vw, 12px); }
+
+  /* Отступ между списком и следующим за ним описанием */
+  .screen-list + .screen-copy { margin-top: clamp(16px, 1.8vw, 22px); }
+
+  /* ---------- Галерея "Промежуточные итоги": три изображения в одну строку ---------- */
+  .gallery-grid--results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    grid-auto-flow: row;
+    align-items: start;
+    margin-top: clamp(20px, 2.2vw, 32px);
+  }
+
+  .gallery-grid--results .gallery-item:nth-child(n) {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  /* Кадрируем чёрные поля сверху и снизу слайдов (обрезаем ~5% высоты с каждой стороны) */
+  .gallery-grid--results .gallery-card {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .gallery-grid--results .gallery-card img {
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* ---------- Галерея "Планы на развитие": одно изображение во всю ширину ---------- */
+  .gallery-grid--single {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    grid-auto-flow: row;
+    margin-top: clamp(20px, 2.2vw, 32px);
+  }
+
+  .gallery-grid--single .gallery-item:nth-child(n) {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  .gallery-grid--single .gallery-card {
+    height: auto;
+    aspect-ratio: 2480 / 1400;
+    /* У графика прозрачные скруглённые углы: убираем белую подложку и рамку,
+       чтобы в углах не проступали светлые пятна */
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .gallery-grid--single .gallery-card img {
+    object-fit: cover;
+    object-position: center;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  /* Изображение в этом разделе не открывается на весь экран: убираем
+     интерактивные эффекты и курсор увеличения */
+  .gallery-grid--single .gallery-card { cursor: default; }
+
+  .gallery-grid--single .gallery-card:hover,
+  .gallery-grid--single .gallery-card:focus-visible {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .gallery-grid--single .gallery-card:hover img,
+  .gallery-grid--single .gallery-card:focus-visible img {
+    transform: none;
+  }
+
+  /* ---------- Галерея "Внесение изменений": четыре изображения в одну строку ---------- */
+  .gallery-grid--four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    grid-auto-flow: row;
+    align-items: start;
+    margin-top: clamp(20px, 2.2vw, 32px);
+  }
+
+  .gallery-grid--four .gallery-item:nth-child(n) {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  .gallery-grid--four .gallery-card {
+    height: auto;
+    /* Высота превью уменьшена на четверть относительно исходных 4 / 5 */
+    aspect-ratio: 16 / 15;
+  }
+
+  /* Изображения разной ширины — показываем каждое целиком */
+  .gallery-grid--four .gallery-card img {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  @media (max-width: 900px) {
+    .gallery-grid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 560px) {
+    .gallery-grid--four { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ---------- Слайды с результатами: четыре в одну строку ---------- */
+  .gallery-grid--slides {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    grid-auto-flow: row;
+    align-items: start;
+    margin-top: clamp(20px, 2.2vw, 32px);
+  }
+
+  .gallery-grid--slides .gallery-item:nth-child(n) {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  /* Одинаковая высота превью у всех слайдов */
+  .gallery-grid--slides .gallery-card {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  /* Слайды с текстом — показываем целиком, без обрезки краёв */
+  .gallery-grid--slides .gallery-card img {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  /* Слайды с чёрными полями: кадрируем 16:9, чтобы полос не было видно */
+
+  .gallery-grid--slides .gallery-card[data-gallery-crop] img {
+    object-fit: cover;
+    object-position: center;
+  }
+
+  @media (max-width: 900px) {
+    .gallery-grid--slides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 560px) {
+    .gallery-grid--slides { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Отступ между галереей и следующим за ней текстом */
+  .gallery-grid + .screen-copy { margin-top: clamp(24px, 3vw, 40px); }
+
+  /* Акцентные метрики внутри текста: тот же цвет, что и у остального текста */
+  .metric-accent {
+    color: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Яркая пометка-заглушка о недостающих материалах */
+  .todo-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: clamp(16px, 1.8vw, 22px);
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: #ff5a3c;
+    color: #1a0b06;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    box-shadow: 0 6px 18px rgba(255, 90, 60, 0.35);
+  }
+
+  .todo-note::before {
+    content: "!";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #1a0b06;
+    color: #ff5a3c;
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  /* Список результатов внутри блока метаданных */
+  .meta-block__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 0.9vw, 12px);
+  }
+
+  /* Отступ между текстом описания и следующим за ним списком */
+  .meta-block__value + .meta-block__list { margin-top: clamp(14px, 1.6vw, 20px); }
+
+  .meta-block__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(8px, 0.9vw, 12px);
+    font-size: clamp(15px, 1.18vw, 18px);
+    line-height: 1.72;
+    letter-spacing: -0.005em;
+    color: var(--ink-soft);
+  }
+
+  /* Одинаковый по размеру контейнер у всех маркеров: стрелка и сердечко
+     занимают одну и ту же площадь, поэтому отступ до текста совпадает */
+  .meta-block__list li::before {
+    content: "↑";
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1.72em;
+    font-weight: 700;
+    /* Тот же цвет, что и у подписи "Сроки" */
+    color: rgba(240, 226, 230, 0.55);
+  }
+
+  .meta-block__list li.meta-block__list-item--down::before { content: "↓"; }
+
+  .meta-block__list li.meta-block__list-item--heart::before { content: "♥"; }
+
+  @media (max-width: 900px) {
+    .gallery-grid--results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 560px) {
+    .gallery-grid--results { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+<link rel="stylesheet" href="theme-v2-light.css" />
+</head>
+<body>
+  <main class="screen-main">
+    <section class="screen-hero" aria-labelledby="project-title">
+      <div class="screen-hero__inner">
+        <button type="button" class="screen-back" data-back data-back-href="gpb-sme.html" aria-label="Закрыть страницу и вернуться к GPB SME">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m11 6-6 6 6 6" />
+          </svg>
+        </button>
+
+        <h1 class="screen-title" id="project-title">Результаты и планы</h1>
+        <div class="screen-subtitle-row">
+          <p class="screen-subtitle">Модуль МСБ ГПБ</p>
+          <span class="screen-readtime" aria-label="Время чтения: 3 минуты">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7.5V12l3 2" />
+            </svg>
+            <span>3 мин</span>
+          </span>
+        </div>
+
+        <hr class="screen-divider" />
+
+        <div class="meta-grid" data-reveal>
+          <div class="meta-col">
+            <section class="meta-block">
+              <h2 class="meta-block__label">Инструменты</h2>
+              <p class="meta-block__value">Figma</p>
+              <p class="meta-block__value">Notion</p>
+              <p class="meta-block__value">Jira</p>
+              <p class="meta-block__value">Confluence</p>
+            </section>
+
+            <section class="meta-block">
+              <h2 class="meta-block__label">Сроки</h2>
+              <p class="meta-block__value">2025 — 2026</p>
+            </section>
+          </div>
+
+          <div class="meta-col">
+            <section class="meta-block">
+              <h2 class="meta-block__label">Описание</h2>
+              <p class="meta-block__value">
+                Результаты создания модуля МСБ ГПБ: итоги MVP, доработки по
+                исследованию Markswebb, приведение интерфейса к единой
+                дизайн-системе и планы на развитие продукта.
+              </p>
+              <ul class="meta-block__list">
+                <li>повысила конверсию подключения продуктов благодаря редизайну главной страницы с новыми точками продаж</li>
+                <li class="meta-block__list-item--down">сократила сроки реализации проекта, предложив быстрые решения без потери качества, переиспользование новых функциональных компонентов</li>
+                <li>увеличила удержание пользователей на 50% за счёт интеграции чат-бота, добавления умного поиска, панели быстрых действий и других новых функций</li>
+                <li>повысила скорость прохождения основных флоу за счёт оптимизации пользовательских сценариев</li>
+                <li class="meta-block__list-item--down">снизила нагрузку на техподдержку на 70% — пользователи стали чаще решать проблемы самостоятельно</li>
+                <li class="meta-block__list-item--heart">получила положительный фидбек пользователей по обновлённому интерфейсу</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen-section" aria-labelledby="interim-title">
+      <div class="screen-section__inner">
+        <h2 class="screen-section__title" id="interim-title">Промежуточные итоги</h2>
+        <p class="screen-copy">
+          Собрали первые результаты после запуска MVP: метрики по ключевым
+          сценариям модуля и динамика переходов в сервисы за несколько месяцев.
+        </p>
+
+        <div class="gallery-grid gallery-grid--results" data-reveal>
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/4_plans/1_Results.png" data-gallery-crop="results" aria-label="Открыть первый слайд с промежуточными итогами">
+              <img src="Mockups/5_GPB%20SME/1_Flow/4_plans/1_Results.png" alt="Промежуточные итоги модуля МСБ: показатели ВЭД и БК за март — июль" width="2560" height="1600" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/4_plans/2_Results.png" data-gallery-crop="results" aria-label="Открыть второй слайд с промежуточными итогами">
+              <img src="Mockups/5_GPB%20SME/1_Flow/4_plans/2_Results.png" alt="Промежуточные итоги модуля МСБ: второй слайд с метриками" width="2560" height="1600" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/4_plans/3_Results.png" data-gallery-crop="results" aria-label="Открыть третий слайд с промежуточными итогами">
+              <img src="Mockups/5_GPB%20SME/1_Flow/4_plans/3_Results.png" alt="Промежуточные итоги модуля МСБ: третий слайд с метриками" width="2560" height="1600" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen-section" aria-labelledby="plans-title">
+      <div class="screen-section__inner">
+        <h2 class="screen-section__title" id="plans-title">Планы на развитие</h2>
+
+        <p class="screen-copy">
+          Дальше — развитие главного экрана и сервисов: новые сценарии,
+          кросс-продажи и постепенное усложнение продукта без потери его
+          удобства.
+        </p>
+
+        <p class="screen-copy">
+          На графике ниже отражён перенос клиентов АКБ в модуль МСБ
+          и план роста: с 12 500 пользователей в октябре до 47 358 в декабре
+          и 52 555 в январе. Динамика октября
+          <span class="metric-accent">+108%</span>, к концу года планируется
+          выйти на <span class="metric-accent">90%</span> целевой аудитории
+          и добавить ещё <span class="metric-accent">+30%</span> пользователей.
+        </p>
+
+        <div class="gallery-grid gallery-grid--single" data-reveal>
+          <figure class="gallery-item">
+            <div class="gallery-card">
+              <img src="Mockups/5_GPB%20SME/1_Flow/4_plans/Plans.png" alt="Перенос АКБ и планы развития модуля МСБ: рост пользователей с 12 500 в октябре до 90% целевой аудитории к декабрю" width="2480" height="1400" loading="lazy" decoding="async" />
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen-section" aria-labelledby="heatmap-title">
+      <div class="screen-section__inner">
+        <h2 class="screen-section__title" id="heatmap-title">Анализ тепловой карты</h2>
+
+        <p class="screen-copy">
+          Был проведён анализ тепловых карт на предмет актуальности выбранных
+          решений: проверили на какие блоки главной страницы пользователи
+          действительно обращают внимание, а какие остаются незамеченными.
+        </p>
+
+        <p class="todo-note">Добавить изображения</p>
+      </div>
+    </section>
+
+    <section class="screen-section" aria-labelledby="changes-title">
+      <div class="screen-section__inner">
+        <h2 class="screen-section__title" id="changes-title">Внесение изменений</h2>
+
+        <p class="screen-copy">
+          Свежий анализ банков и дополнительные исследования на предмет
+          фич: нужно было разобрать какие решения в этот период времени
+          используют конкуренты, и чего не хватает в модуле. После внесения
+          соответствующих доработок интерфейс направили на анализ Markswebb.
+        </p>
+
+        <div class="gallery-grid gallery-grid--four" data-reveal>
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Banks.png" aria-label="Открыть коллаж с анализом банков">
+              <img src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Banks.png" alt="Анализ интерфейсов банков: ВТБ, Альфа, Т Бизнес, Точка, Сбер" width="3452" height="3200" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Desktop%20large%201280+.png" aria-label="Открыть итоговый вариант для десктопа от 1280px">
+              <img src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Desktop%20large%201280+.png" alt="Итоговый вариант главной страницы модуля МСБ для десктопа от 1280px" width="2560" height="4044" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Desktop%20small%201024-1279.png" aria-label="Открыть итоговый вариант для десктопа 1024–1279px">
+              <img src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Desktop%20small%201024-1279.png" alt="Итоговый вариант главной страницы модуля МСБ для десктопа 1024–1279px" width="2048" height="4044" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Mobile%20320-559.png" aria-label="Открыть итоговый вариант для мобильных 320–559px">
+              <img src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Mobile%20320-559.png" alt="Итоговый вариант главной страницы модуля МСБ для мобильных 320–559px" width="750" height="4044" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+
+        <p class="screen-copy">
+          Когда все ключевые сценарии прошли исследование Markswebb
+          и проверку на пользователях, оставалось зафиксировать, что
+          действительно работает, а что требует доработки перед следующими
+          релизами, а также каков список приоритетов развития.
+        </p>
+      </div>
+    </section>
+
+    <section class="screen-section" aria-labelledby="outcome-title">
+      <div class="screen-section__inner">
+        <h2 class="screen-section__title" id="outcome-title">Результаты</h2>
+
+        <ul class="screen-list">
+          <li>Пересмотрели навигацию хедера и сайдбара</li>
+          <li>Убрали низкоконверсионные продающие блоки, оставили четыре точки продаж на первом экране, перенесли сторис в нижнюю часть страницы</li>
+          <li>Начали заниматься добавлением AI-ассистента в поиск (4Q26) и Open banking</li>
+          <li>Сформулировали список новых функциональностей модуля на следующий год: сквозной дашборд, логирование действий, больший упор на конкретную роль в системе и т. д.</li>
+        </ul>
+
+        <div class="gallery-grid gallery-grid--slides" data-reveal>
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Slide_1.png" data-gallery-crop="results" data-gallery-flat aria-label='Открыть слайд "Редизайн главной страницы"'>
+              <img src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Slide_1.png" alt="Редизайн главной страницы: что изменилось в релизе июля 2026" width="2830" height="1602" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Slide_2.png" data-gallery-crop="results" data-gallery-flat aria-label="Открыть слайд про AI-ассистента">
+              <img src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Slide_2.png" alt="AI-ассистент: поиск и помощь на главной, начальное состояние" width="2912" height="1820" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Slide_3.png" data-gallery-crop="results" data-gallery-flat aria-label="Открыть слайд про open banking с ВТБ">
+              <img src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Slide_3.png" alt="Open banking с ВТБ: счета и виджет на главной, платежи" width="2912" height="1820" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+
+          <figure class="gallery-item">
+            <button type="button" class="gallery-card" data-gallery-src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Slide_4.png" data-gallery-crop="results" data-gallery-flat aria-label="Открыть слайд про функциональность модуля МСБ">
+              <img src="Mockups/5_GPB%20SME/1_Flow/5_Refactoring/Result_Slide_4.png" alt="Функциональность модуля МСБ: что реализовано и что в реализации" width="2912" height="1820" loading="lazy" decoding="async" />
+            </button>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <footer class="screen-footer">
+      <div class="screen-footer__inner">
+        <a class="screen-footer__link" href="gpb-sme.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m11 18-6-6 6-6" />
+          </svg>
+          Вернуться
+        </a>
+        <span class="screen-footer__mark">Евгения Ланде</span>
+      </div>
+    </footer>
+  </main>
+
+  <dialog class="lightbox" aria-label="Просмотр экрана">
+    <button type="button" class="lightbox__close" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="m6 6 12 12" />
+        <path d="m18 6-12 12" />
+      </svg>
+    </button>
+    <img class="lightbox__img" src="" alt="" />
+  </dialog>
+
+  <script src="project.js"></script>
+  <script>
+    (function () {
+      var items = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+
+      if (!('IntersectionObserver' in window)) {
+        items.forEach(function (item) { item.classList.add('is-visible'); });
+        return;
+      }
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -4% 0px' });
+
+      items.forEach(function (item) { observer.observe(item); });
+    })();
+  </script>
+</body>
+</html>

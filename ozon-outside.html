@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Внешние приложения — Ozon Logistics — Евгения Ланде</title>
+<meta name="description" content="Внешние приложения Ozon Logistics: Ozon Rocket — лендинг и личный кабинет принципала, мобильное приложение и Rocket Partner для партнёров." />
+<link rel="stylesheet" href="fonts.css" />
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="project-screen.css" />
+<style>
+  /* Страница без верхней навигации — уменьшаем отступ, рассчитанный под неё */
+  .screen-hero { padding-top: clamp(48px, 8vh, 88px); }
+
+  @media (max-width: 760px) {
+    .screen-hero { padding-top: clamp(48px, 10vh, 72px); }
+  }
+
+  /* Галерея: высокий лендинг слева + шесть экранов приложения в сетке 3 × 2 */
+  .gallery-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    grid-auto-flow: row;
+  }
+
+  .gallery-item:nth-child(n) {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  .gallery-item:nth-child(1) { grid-row: span 2; }
+
+  .gallery-card {
+    height: auto;
+    aspect-ratio: 1360 / 1132;
+  }
+
+  /* Первая карточка — вертикальный экран лендинга, растягиваем по высоте двух рядов */
+  .gallery-item:nth-child(1) .gallery-card {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  /* На узких экранах — ровная сетка 2 × 3 без "дыр" между карточками */
+  @media (max-width: 900px) {
+    .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .gallery-item:nth-child(1) { grid-row: span 1; }
+
+    .gallery-item:nth-child(1) .gallery-card {
+      height: auto;
+      aspect-ratio: 1360 / 1132;
+    }
+  }
+
+  /* Одна колонка: показываем экраны целиком, без обрезки */
+  @media (max-width: 560px) {
+    .gallery-grid { grid-template-columns: minmax(0, 1fr); }
+
+    .gallery-item:nth-child(n) { grid-row: span 1; }
+
+    .gallery-item:nth-child(n) .gallery-card {
+      height: auto;
+      aspect-ratio: auto;
+    }
+
+    .gallery-card img { height: auto; }
+  }
+
+  /* ---------- Галерея исследования: горизонтальный скролл ---------- */
+  .gallery--research { padding-top: 0; }
+
+  .research-scroller {
+    display: flex;
+    gap: clamp(12px, 1.4vw, 20px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .research-scroller::-webkit-scrollbar { display: none; }
+
+  /* Ползунок под слайдами */
+  .research-track {
+    position: relative;
+    height: 6px;
+    margin-top: clamp(14px, 1.6vw, 20px);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.07);
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .research-track__thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 30%;
+    height: 100%;
+    border-radius: inherit;
+    background: rgba(17, 18, 20, 0.34);
+    transition: background 0.25s ease;
+  }
+
+  .research-track:hover .research-track__thumb,
+  .research-track.is-dragging .research-track__thumb {
+    background: rgba(17, 18, 20, 0.6);
+  }
+
+  .research-track.is-static { display: none; }
+
+  .research-item {
+    flex: 0 0 clamp(260px, 34vw, 460px);
+    margin: 0;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  /* Кадры исследования: контент 16:9 — обрезаем чёрные полосы сверху и снизу */
+  .research-item .gallery-card {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .research-item .gallery-card img {
+    height: 100%;
+    object-position: center;
+  }
+
+  @media (max-width: 900px) {
+    .research-item { flex-basis: clamp(240px, 52vw, 380px); }
+  }
+
+  @media (max-width: 560px) {
+    .research-item { flex-basis: 84%; }
+  }
+</style>
+<link rel="stylesheet" href="theme-v2-light.css" />
+</head>
+<body>
+  <main class="screen-main">
+    <section class="screen-hero" aria-labelledby="project-title">
+      <div class="screen-hero__inner">
+        <button type="button" class="screen-back" data-back data-back-href="ozon.html" aria-label="Закрыть страницу и вернуться к Ozon Logistics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m11 6-6 6 6 6" />
+          </svg>
+        </button>
+
+        <h1 class="screen-title" id="project-title">Внешние приложения</h1>
+        <div class="screen-subtitle-row">
+          <p class="screen-subtitle">Ozon Logistics</p>
+          <span class="screen-readtime" aria-label="Время чтения: 4 минуты">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7.5V12l3 2" />
+            </svg>
+            <span>4 мин</span>
+          </span>
+        </div>
+
+        <hr class="screen-divider" />
+
+        <div class="meta-grid" data-reveal>
+          <div class="meta-col">
+            <section class="meta-block">
+              <h2 class="meta-block__label">Инструменты</h2>
+              <p class="meta-block__value">Figma</p>
+              <p class="meta-block__value">Notion</p>
+              <p class="meta-block__value">Jira</p>
+              <p class="meta-block__value">Confluence</p>
+            </section>
+
+            <section class="meta-block">
+              <h2 class="meta-block__label">Сроки</h2>
+              <p class="meta-block__value">2021 — 2024</p>
+            </section>
+          </div>
+
+          <div class="meta-col">
+            <section class="meta-block">
+              <h2 class="meta-block__label">Описание</h2>
+              <p class="meta-block__value">
+                Ozon Rocket: лендинг и личный кабинет принципала, мобильное приложение
+                для отправителей и Rocket Partner для партнёров, открывающих пункты
+                выдачи.
+              </p>
+            </section>
+
+            <section class="meta-block">
+              <h2 class="meta-block__label">Контекст</h2>
+              <p class="meta-block__value meta-block__value--muted">
+                Приложения закрывают основную проблему — проблему доставки для
+                интернет-магазинов. Нужно было собрать прозрачный путь клиента:
+                от знакомства с продуктом и расчёта стоимости до подключения и
+                открытия пункта выдачи.
+              </p>
+              <p class="meta-block__value meta-block__value--muted">
+                Таким образом, было создано партнёрское приложение, включающее в себя
+                флоу открытия ПВЗ (с выбором точки на карте, проверкой доступных зон,
+                анкетой, чатом и историей согласования). Также мы собрали мобильное
+                приложение для отслеживания заказов и ознакомительный лендинг
+                с калькулятором и картой пунктов.
+              </p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="gallery" aria-labelledby="gallery-title">
+      <div class="gallery__head">
+        <h2 class="gallery__title" id="gallery-title">Экраны проекта</h2>
+        <span class="gallery__hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8.5 3.5 10 9l5.5 1.5-4 1.2-1.2 4-1.3-4L5 10.5z" />
+            <path d="M16.5 14.5 17.4 18l3.5.9-3.5.9-.9 3.5-.9-3.5-3.5-.9 3.5-.9z" />
+          </svg>
+          Нажмите на экран, чтобы увеличить
+        </span>
+      </div>
+
+      <div class="gallery-grid" data-reveal>
+        <figure class="gallery-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/2_Outside/Web-0.png" aria-label="Открыть экран 1">
+            <img src="Mockups/2_Ozon/2_Outside/Web-0.png" alt="Лендинг Ozon Rocket для интернет-магазинов" width="564" height="1132" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="gallery-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/2_Outside/Web-1.png" aria-label="Открыть экран 2">
+            <img src="Mockups/2_Ozon/2_Outside/Web-1.png" alt="Мобильное приложение Ozon Rocket: отслеживание заказа и калькулятор доставки" width="1360" height="1132" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="gallery-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/2_Outside/Web-2.png" aria-label="Открыть экран 3">
+            <img src="Mockups/2_Ozon/2_Outside/Web-2.png" alt="Rocket Partner: заявка на открытие пункта выдачи, выбор места на карте" width="1360" height="1132" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="gallery-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/2_Outside/Web-3.png" aria-label="Открыть экран 4">
+            <img src="Mockups/2_Ozon/2_Outside/Web-3.png" alt="Rocket Partner: слои карты и выбор здания для пункта выдачи" width="1360" height="1132" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="gallery-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/2_Outside/Web-4.png" aria-label="Открыть экран 5">
+            <img src="Mockups/2_Ozon/2_Outside/Web-4.png" alt="Rocket Partner: предупреждение об охранной зоне пункта выдачи" width="1360" height="1132" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="gallery-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/2_Outside/Web-5.png" aria-label="Открыть экран 6">
+            <img src="Mockups/2_Ozon/2_Outside/Web-5.png" alt="Rocket Partner: анкета с юридической информацией партнёра" width="1360" height="1132" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="gallery-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/2_Outside/Web-6.png" aria-label="Открыть экран 7">
+            <img src="Mockups/2_Ozon/2_Outside/Web-6.png" alt="Rocket Partner: комментарии и история согласования заявки" width="1360" height="1132" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+      </div>
+    </section>
+
+    <section class="gallery gallery--research" aria-labelledby="research-title">
+      <div class="gallery__head">
+        <h2 class="gallery__title" id="research-title">Исследования</h2>
+        <span class="gallery__hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8.5 3.5 10 9l5.5 1.5-4 1.2-1.2 4-1.3-4L5 10.5z" />
+            <path d="M16.5 14.5 17.4 18l3.5.9-3.5.9-.9 3.5-.9-3.5-3.5-.9 3.5-.9z" />
+          </svg>
+          Прокручивайте вбок · нажмите на кадр, чтобы увеличить
+        </span>
+      </div>
+
+      <div class="research-scroller" data-reveal>
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.36.51 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 1">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.36.51 1.jpg" alt="Исследование Ozon Rocket: кадр 1" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.36.58 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 2">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.36.58 1.jpg" alt="Исследование Ozon Rocket: кадр 2" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.37.06 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 3">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.37.06 1.jpg" alt="Исследование Ozon Rocket: кадр 3" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.37.12 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 4">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.37.12 1.jpg" alt="Исследование Ozon Rocket: кадр 4" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.37.19 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 5">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.37.19 1.jpg" alt="Исследование Ozon Rocket: кадр 5" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.37.27 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 6">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.37.27 1.jpg" alt="Исследование Ozon Rocket: кадр 6" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.37.33 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 7">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.37.33 1.jpg" alt="Исследование Ozon Rocket: кадр 7" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.38.06 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 8">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.38.06 1.jpg" alt="Исследование Ozon Rocket: кадр 8" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.38.21 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 9">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.38.21 1.jpg" alt="Исследование Ozon Rocket: кадр 9" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.38.28 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 10">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.38.28 1.jpg" alt="Исследование Ozon Rocket: кадр 10" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.38.35 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 11">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.38.35 1.jpg" alt="Исследование Ozon Rocket: кадр 11" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.38.42 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 12">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.38.42 1.jpg" alt="Исследование Ozon Rocket: кадр 12" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.38.48 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 13">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.38.48 1.jpg" alt="Исследование Ozon Rocket: кадр 13" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.38.55 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 14">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.38.55 1.jpg" alt="Исследование Ozon Rocket: кадр 14" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.39.02 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 15">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.39.02 1.jpg" alt="Исследование Ozon Rocket: кадр 15" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.39.11 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 16">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.39.11 1.jpg" alt="Исследование Ozon Rocket: кадр 16" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.39.26 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 17">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.39.26 1.jpg" alt="Исследование Ozon Rocket: кадр 17" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.39.33 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 18">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.39.33 1.jpg" alt="Исследование Ozon Rocket: кадр 18" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+
+        <figure class="research-item">
+          <button type="button" class="gallery-card" data-gallery-src="Mockups/2_Ozon/3_Research/Кадр 00.39.39 1.jpg" data-gallery-crop="research" aria-label="Открыть кадр исследования 19">
+            <img src="Mockups/2_Ozon/3_Research/Кадр 00.39.39 1.jpg" alt="Исследование Ozon Rocket: кадр 19" width="2112" height="1320" loading="lazy" decoding="async" />
+          </button>
+        </figure>
+      </div>
+
+      <div class="research-track" aria-hidden="true">
+        <span class="research-track__thumb"></span>
+      </div>
+    </section>
+
+    <footer class="screen-footer">
+      <div class="screen-footer__inner">
+        <a class="screen-footer__link" href="ozon.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m11 6-6 6 6 6" />
+          </svg>
+          Вернуться
+        </a>
+        <span class="screen-footer__mark">Евгения Ланде</span>
+      </div>
+    </footer>
+  </main>
+
+  <button type="button" class="to-top" aria-label="Наверх">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V6" />
+      <path d="m6 12 6-6 6 6" />
+    </svg>
+  </button>
+
+  <dialog class="lightbox" aria-label="Просмотр экрана">
+    <button type="button" class="lightbox__close" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="m6 6 12 12" />
+        <path d="m18 6-12 12" />
+      </svg>
+    </button>
+    <img class="lightbox__img" src="" alt="" />
+  </dialog>
+
+  <script src="project.js"></script>
+  <script>
+    /* Горизонтальная галерея исследования: ползунок под слайдами,
+       прокрутка колесом и синхронизация ползунка со скроллом */
+    (function () {
+      var scroller = document.querySelector('.research-scroller');
+      var track = document.querySelector('.research-track');
+      if (!scroller) return;
+
+      var thumb = track ? track.querySelector('.research-track__thumb') : null;
+
+      var getMax = function () {
+        return Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+      };
+
+      var updateTrack = function () {
+        if (!track || !thumb) return;
+
+        var max = getMax();
+
+        if (max <= 1) {
+          track.classList.add('is-static');
+          return;
+        }
+
+        track.classList.remove('is-static');
+
+        var visible = Math.min(1, scroller.clientWidth / scroller.scrollWidth);
+        var width = Math.max(0.12, visible) * 100;
+
+        thumb.style.width = width + '%';
+        thumb.style.left = (max ? (scroller.scrollLeft / max) * (100 - width) : 0) + '%';
+      };
+
+      scroller.addEventListener('scroll', updateTrack, { passive: true });
+      window.addEventListener('resize', updateTrack);
+      window.addEventListener('load', updateTrack);
+      updateTrack();
+
+      /* Колесо мыши прокручивает галерею вбок, пока есть куда скроллить,
+         на краях страница прокручивается как обычно */
+      scroller.addEventListener('wheel', function (event) {
+        if (event.ctrlKey || event.shiftKey) return;
+
+        var delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+        if (!delta) return;
+
+        var max = getMax();
+        if (max <= 0) return;
+
+        var atStart = scroller.scrollLeft <= 0;
+        var atEnd = scroller.scrollLeft >= max - 1;
+        if ((delta < 0 && atStart) || (delta > 0 && atEnd)) return;
+
+        event.preventDefault();
+        scroller.scrollLeft = Math.max(0, Math.min(max, scroller.scrollLeft + delta));
+      }, { passive: false });
+
+      /* Перетаскивание ползунка и клик по дорожке */
+      if (track && thumb) {
+        var dragging = false;
+
+        var scrollToPointer = function (clientX) {
+          var rect = track.getBoundingClientRect();
+          var thumbWidth = thumb.offsetWidth;
+          var usable = rect.width - thumbWidth;
+          if (usable <= 0) return;
+
+          var x = clientX - rect.left - thumbWidth / 2;
+          var ratio = Math.min(1, Math.max(0, x / usable));
+
+          scroller.scrollLeft = ratio * getMax();
+        };
+
+        track.addEventListener('pointerdown', function (event) {
+          dragging = true;
+          track.classList.add('is-dragging');
+
+          if (track.setPointerCapture) track.setPointerCapture(event.pointerId);
+
+          scrollToPointer(event.clientX);
+          event.preventDefault();
+        });
+
+        track.addEventListener('pointermove', function (event) {
+          if (dragging) scrollToPointer(event.clientX);
+        });
+
+        var endDrag = function () {
+          dragging = false;
+          track.classList.remove('is-dragging');
+        };
+
+        track.addEventListener('pointerup', endDrag);
+        track.addEventListener('pointercancel', endDrag);
+        track.addEventListener('lostpointercapture', endDrag);
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      var items = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+
+      if (!('IntersectionObserver' in window)) {
+        items.forEach(function (item) { item.classList.add('is-visible'); });
+        return;
+      }
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -4% 0px' });
+
+      items.forEach(function (item) { observer.observe(item); });
+    })();
+  </script>
+</body>
+</html>
