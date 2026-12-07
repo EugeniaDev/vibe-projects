@@ -859,10 +859,19 @@ body.is-lightbox-open { overflow: hidden; }
 
   .gallery__hint { display: none; }
 
+  /* В мобильной версии подпись «Евгения Ланде» — в правом углу
+     на одном уровне с кнопкой «Вернуться» */
   .screen-footer__inner {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     gap: 12px;
+  }
+
+  /* Запас снизу, чтобы подпись в правом углу не перекрывалась
+     плавающей кнопкой «наверх» */
+  .screen-footer {
+    padding-bottom: clamp(72px, 16vw, 96px);
   }
 }
 
