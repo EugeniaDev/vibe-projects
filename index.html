@@ -1174,6 +1174,17 @@
 
     .btn { font-size: 15px; padding: 13px 20px; }
 
+    /* Кнопка «Посмотреть резюме»: на телефоне первый экран попадает
+       в верхнюю (розовую) зону фонового градиента, из-за чего кнопка
+       сливается с фоном. Только в мобильном разрешении делаем её ярче
+       и добавляем мягкую тень, чтобы она читалась. Другие разрешения
+       не затрагиваем. Селектор .btn-wrap .btn нужен, чтобы переопределить
+       background из theme-v2.css, который подключается позже. */
+    .btn-wrap .btn {
+      background: linear-gradient(180deg, #d97a92 0%, #b8536f 100%);
+      box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.5);
+    }
+
     .acc-head {
       grid-template-columns: minmax(0, 1fr) auto;
       row-gap: 3px;
@@ -2062,7 +2073,7 @@
 
           <div class="photo-card__caption">
             <span class="photo-card__label">Моменты вне работы</span>
-            <span class="photo-card__meta">Избранное · 24 фотографии</span>
+            <span class="photo-card__meta">Избранное · 10 фотографий</span>
           </div>
         </article>
 
