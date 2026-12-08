@@ -2,6 +2,19 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8" />
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114958975', 'ym');
+
+    ym(114958975, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114958975" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AI в работе — Модуль МСБ ГПБ — Евгения Ланде</title>
 <meta name="description" content="Как нейросети используются в ежедневной работе продуктового дизайнера: исследование, идеи, прототипы, тексты и документация." />
@@ -79,6 +92,15 @@
     flex-direction: column;
     gap: clamp(12px, 1.2vw, 18px);
     margin-top: clamp(24px, 2.6vw, 34px);
+  }
+
+  /* Подсказка под заголовком раздела «Основные подходы» */
+  .approach-hint {
+    margin: clamp(10px, 1.1vw, 14px) 0 0;
+    font-size: clamp(13px, 1vw, 15px);
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+    color: var(--ink-soft);
   }
 
   .approach-card {
@@ -348,6 +370,8 @@
     <section class="screen-section" aria-labelledby="approaches-title">
       <div class="screen-section__inner">
         <h2 class="screen-section__title" id="approaches-title">Основные подходы</h2>
+
+        <p class="approach-hint">Нажмите на плашку, чтобы увидеть данные</p>
 
         <div class="approach-cards" data-approach-cards>
           <article class="approach-card" data-approach-card>
