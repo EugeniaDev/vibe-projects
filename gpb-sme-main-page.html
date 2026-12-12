@@ -379,12 +379,16 @@
     background: var(--red);
   }
 
-  /* Карточки подходов: вертикальный список, по одной в строку */
+  /* Карточки подходов: сетка по 2 в строку, переворачивающиеся карточки */
   .approach-cards {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(12px, 1.2vw, 18px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 1.4vw, 18px);
     margin-top: clamp(24px, 2.6vw, 34px);
+  }
+
+  @media (max-width: 560px) {
+    .approach-cards { grid-template-columns: minmax(0, 1fr); }
   }
 
   .approach-hint {
@@ -395,46 +399,58 @@
     color: var(--ink-soft);
   }
 
+  /* Карточка подхода: на лицевой стороне заголовок, по клику карточка
+     переворачивается и на обороте выводится описание */
   .approach-card {
-    position: relative;
+    display: grid;
+    cursor: pointer;
+    outline: none;
+    perspective: 1600px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .approach-card__inner {
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 0.7s var(--ease);
+  }
+
+  .approach-card.is-flipped .approach-card__inner {
+    transform: rotateY(180deg);
+  }
+
+  .approach-card__face {
+    grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
     padding: clamp(20px, 2vw, 28px);
     border-radius: clamp(18px, 1.8vw, 24px);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .approach-card__face--front {
+    justify-content: center;
+    min-height: clamp(120px, 12vw, 160px);
     background: var(--card);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    cursor: pointer;
-    overflow: hidden;
     transition: background 0.3s ease, border-color 0.3s ease;
   }
 
-  .approach-card:hover {
+  .approach-card:hover .approach-card__face--front,
+  .approach-card:focus-visible .approach-card__face--front {
     border-color: rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.09);
   }
 
-  .approach-card__head {
-    display: flex;
-    min-width: 0;
-    margin: 0;
-  }
-
-  .approach-card__btn {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .approach-card.is-active .approach-card__head {
-    margin-bottom: clamp(8px, 0.9vw, 12px);
+  .approach-card__face--back {
+    transform: rotateY(180deg);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 26px 50px -34px rgba(0, 0, 0, 0.75);
   }
 
   .approach-card__title {
@@ -444,33 +460,18 @@
     letter-spacing: -0.02em;
     font-weight: 700;
     color: var(--ink);
-    white-space: normal;
-  }
-
-  .approach-card__body {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.28s ease;
-  }
-
-  .approach-card__body > .approach-card__text {
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .approach-card.is-active .approach-card__body {
-    grid-template-rows: 1fr;
-    opacity: 1;
-    transition-delay: 0.06s, 0.12s;
   }
 
   .approach-card__text {
     margin: 0;
-    font-size: clamp(14px, 1.1vw, 16px);
+    font-size: clamp(13.5px, 1.05vw, 15.5px);
     line-height: 1.6;
     color: var(--ink-soft);
+  }
+
+  /* Увеличенный отступ над финальным текстом после плашек подходов */
+  .approach-cards + .screen-copy {
+    margin-top: clamp(32px, 3.4vw, 52px);
   }
 
 </style>
@@ -785,107 +786,107 @@
         </div>
 
         <h4 class="ai-subtitle">Основные подходы</h4>
-        <p class="approach-hint">Нажмите на плашку, чтобы увидеть данные</p>
+        <p class="approach-hint">Нажмите на плашку, чтобы увидеть описание</p>
         <div class="approach-cards" data-approach-cards>
-          <article class="approach-card" data-approach-card>
-            <h3 class="approach-card__head">
-              <button class="approach-card__btn" type="button" aria-expanded="false">
-                <span class="approach-card__title">Specific Role</span>
-              </button>
-            </h3>
-            <div class="approach-card__body">
-              <p class="approach-card__text">
-                По дефолту AI – собеседник без контекста, поэтому я всегда
-                начинаю работу с указания роли. Ролевой промптинг мне кажется
-                одним из рабочих способов задать нейронке нужный фильтр восприятия
-                и сделать ответы на порядок точнее. Использую, когда сомневаюсь
-                в решении или моделирую вопросы коллег перед защитой фичи.
-              </p>
+          <article class="approach-card" role="button" tabindex="0" aria-pressed="false" data-approach-card aria-label="Specific Role. Нажмите, чтобы увидеть описание">
+            <div class="approach-card__inner">
+              <div class="approach-card__face approach-card__face--front">
+                <h3 class="approach-card__title">Specific Role</h3>
+              </div>
+              <div class="approach-card__face approach-card__face--back">
+                <p class="approach-card__text">
+                  По дефолту AI – собеседник без контекста, поэтому я всегда
+                  начинаю работу с указания роли. Ролевой промптинг мне кажется
+                  одним из рабочих способов задать нейронке нужный фильтр восприятия
+                  и сделать ответы на порядок точнее. Использую, когда сомневаюсь
+                  в решении или моделирую вопросы коллег перед защитой фичи.
+                </p>
+              </div>
             </div>
           </article>
 
-          <article class="approach-card" data-approach-card>
-            <h3 class="approach-card__head">
-              <button class="approach-card__btn" type="button" aria-expanded="false">
-                <span class="approach-card__title">Zero-Shot и Few-Shot</span>
-              </button>
-            </h3>
-            <div class="approach-card__body">
-              <p class="approach-card__text">
-                В случае с Zero-Shot я описываю задачу без образцов, и формат
-                определяется автоматически. Это быстрее и проще, но результат
-                менее предсказуем.<br />
-                В случае с Few-Shot задаю несколько примеров, по которым AI
-                уже будет выстраивать нужный паттерн. Это повышает точность
-                в сложных задачах и помогает стабилизировать структуру вывода
-                (применимо и к текстам, и к дизайну).
-              </p>
+          <article class="approach-card" role="button" tabindex="0" aria-pressed="false" data-approach-card aria-label="Zero-Shot и Few-Shot. Нажмите, чтобы увидеть описание">
+            <div class="approach-card__inner">
+              <div class="approach-card__face approach-card__face--front">
+                <h3 class="approach-card__title">Zero-Shot и Few-Shot</h3>
+              </div>
+              <div class="approach-card__face approach-card__face--back">
+                <p class="approach-card__text">
+                  В случае с Zero-Shot я описываю задачу без образцов, и формат
+                  определяется автоматически. Это быстрее и проще, но результат
+                  менее предсказуем.<br />
+                  В случае с Few-Shot задаю несколько примеров, по которым AI
+                  уже будет выстраивать нужный паттерн. Это повышает точность
+                  в сложных задачах и помогает стабилизировать структуру вывода
+                  (применимо и к текстам, и к дизайну).
+                </p>
+              </div>
             </div>
           </article>
 
-          <article class="approach-card" data-approach-card>
-            <h3 class="approach-card__head">
-              <button class="approach-card__btn" type="button" aria-expanded="false">
-                <span class="approach-card__title">Chain of Thought</span>
-              </button>
-            </h3>
-            <div class="approach-card__body">
-              <p class="approach-card__text">
-                Использую метод "рассуждения вслух", добавляя в промты указание
-                решать по шагам или объяснять ход мысли. В результате чего ответ
-                становится логичным и более прозрачным – ближе к UX-ревью, чем
-                к случайному совету. Помогает находить логические пробелы.
-              </p>
+          <article class="approach-card" role="button" tabindex="0" aria-pressed="false" data-approach-card aria-label="Chain of Thought. Нажмите, чтобы увидеть описание">
+            <div class="approach-card__inner">
+              <div class="approach-card__face approach-card__face--front">
+                <h3 class="approach-card__title">Chain of Thought</h3>
+              </div>
+              <div class="approach-card__face approach-card__face--back">
+                <p class="approach-card__text">
+                  Использую метод "рассуждения вслух", добавляя в промты указание
+                  решать по шагам или объяснять ход мысли. В результате чего ответ
+                  становится логичным и более прозрачным – ближе к UX-ревью, чем
+                  к случайному совету. Помогает находить логические пробелы.
+                </p>
+              </div>
             </div>
           </article>
 
-          <article class="approach-card" data-approach-card>
-            <h3 class="approach-card__head">
-              <button class="approach-card__btn" type="button" aria-expanded="false">
-                <span class="approach-card__title">Tree of Thoughts</span>
-              </button>
-            </h3>
-            <div class="approach-card__body">
-              <p class="approach-card__text">
-                Чтобы не двигаться по единственной линейной цепочке рассуждений
-                я прошу построить дерево решений: какие подходы возможны, к чему
-                ведёт каждый, и от чего он зависит. Для каждой ветки я получу
-                обоснование, риски и юз-кейсы, что позволяет сравнить варианты
-                более осознанно.
-              </p>
+          <article class="approach-card" role="button" tabindex="0" aria-pressed="false" data-approach-card aria-label="Tree of Thoughts. Нажмите, чтобы увидеть описание">
+            <div class="approach-card__inner">
+              <div class="approach-card__face approach-card__face--front">
+                <h3 class="approach-card__title">Tree of Thoughts</h3>
+              </div>
+              <div class="approach-card__face approach-card__face--back">
+                <p class="approach-card__text">
+                  Чтобы не двигаться по единственной линейной цепочке рассуждений
+                  я прошу построить дерево решений: какие подходы возможны, к чему
+                  ведёт каждый, и от чего он зависит. Для каждой ветки я получу
+                  обоснование, риски и юз-кейсы, что позволяет сравнить варианты
+                  более осознанно.
+                </p>
+              </div>
             </div>
           </article>
 
-          <article class="approach-card" data-approach-card>
-            <h3 class="approach-card__head">
-              <button class="approach-card__btn" type="button" aria-expanded="false">
-                <span class="approach-card__title">Chain of Reasoning</span>
-              </button>
-            </h3>
-            <div class="approach-card__body">
-              <p class="approach-card__text">
-                В случае работы над большими размытыми задачами я прошу не просто
-                выдать решение, а разбить всё на этапы. Такой подход помогает мне
-                структурировать собственные мысли перед сборкой макетов и получать
-                в очредной раз избегать случайные генерации.
-              </p>
+          <article class="approach-card" role="button" tabindex="0" aria-pressed="false" data-approach-card aria-label="Chain of Reasoning. Нажмите, чтобы увидеть описание">
+            <div class="approach-card__inner">
+              <div class="approach-card__face approach-card__face--front">
+                <h3 class="approach-card__title">Chain of Reasoning</h3>
+              </div>
+              <div class="approach-card__face approach-card__face--back">
+                <p class="approach-card__text">
+                  В случае работы над большими размытыми задачами я прошу не просто
+                  выдать решение, а разбить всё на этапы. Такой подход помогает мне
+                  структурировать собственные мысли перед сборкой макетов и получать
+                  в очредной раз избегать случайные генерации.
+                </p>
+              </div>
             </div>
           </article>
 
-          <article class="approach-card" data-approach-card>
-            <h3 class="approach-card__head">
-              <button class="approach-card__btn" type="button" aria-expanded="false">
-                <span class="approach-card__title">Reverse Chain of Inference</span>
-              </button>
-            </h3>
-            <div class="approach-card__body">
-              <p class="approach-card__text">
-                В этом случае рассуждение строится от конечной цели или гипотезы
-                к исходным фактам. Я задаю AI конечный результат и узнаю какие
-                вопросы нужно задать или какие шаги сделать, чтобы к этому
-                результату прийти. Помогает, когда цель ясна, но не совсем
-                понятно, с чего следует начинать.
-              </p>
+          <article class="approach-card" role="button" tabindex="0" aria-pressed="false" data-approach-card aria-label="Reverse Chain of Inference. Нажмите, чтобы увидеть описание">
+            <div class="approach-card__inner">
+              <div class="approach-card__face approach-card__face--front">
+                <h3 class="approach-card__title">Reverse Chain of Inference</h3>
+              </div>
+              <div class="approach-card__face approach-card__face--back">
+                <p class="approach-card__text">
+                  В этом случае рассуждение строится от конечной цели или гипотезы
+                  к исходным фактам. Я задаю AI конечный результат и узнаю какие
+                  вопросы нужно задать или какие шаги сделать, чтобы к этому
+                  результату прийти. Помогает, когда цель ясна, но не совсем
+                  понятно, с чего следует начинать.
+                </p>
+              </div>
             </div>
           </article>
         </div>
@@ -956,35 +957,27 @@
     })();
   </script>
   <script>
-    /* Карточки подходов: по одной в строку, по умолчанию все свёрнуты.
-       Клик раскрывает карточку; повторный клик по открытой карточке или
-       клик по соседней карточке закрывает открытую. */
+    /* Карточки подходов: переворот по клику и с клавиатуры (Enter / Space).
+       На лицевой стороне заголовок, на обороте — описание. */
     (function () {
-      var groups = Array.prototype.slice.call(
-        document.querySelectorAll('[data-approach-cards]')
+      var cards = Array.prototype.slice.call(
+        document.querySelectorAll('[data-approach-card]')
       );
+      if (!cards.length) return;
 
-      groups.forEach(function (group) {
-        var cards = Array.prototype.slice.call(
-          group.querySelectorAll('[data-approach-card]')
-        );
-
-        function setActive(target) {
-          cards.forEach(function (card) {
-            var isActive = card === target;
-            card.classList.toggle('is-active', isActive);
-            var btn = card.querySelector('.approach-card__btn');
-            if (btn) {
-              btn.setAttribute('aria-expanded', isActive ? 'true' : 'false');
-            }
-          });
+      cards.forEach(function (card) {
+        function toggle() {
+          var flipped = card.classList.toggle('is-flipped');
+          card.setAttribute('aria-pressed', flipped ? 'true' : 'false');
         }
 
-        cards.forEach(function (card) {
-          card.addEventListener('click', function () {
-            var isOpen = card.classList.contains('is-active');
-            setActive(isOpen ? null : card);
-          });
+        card.addEventListener('click', toggle);
+
+        card.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+            event.preventDefault();
+            toggle();
+          }
         });
       });
     })();
