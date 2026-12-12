@@ -462,6 +462,14 @@
     color: var(--ink);
   }
 
+  .approach-card__subtitle {
+    margin: clamp(6px, 0.6vw, 10px) 0 0;
+    font-size: clamp(13px, 1vw, 15px);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--ink-soft);
+  }
+
   .approach-card__text {
     margin: 0;
     font-size: clamp(13.5px, 1.05vw, 15.5px);
@@ -792,6 +800,7 @@
             <div class="approach-card__inner">
               <div class="approach-card__face approach-card__face--front">
                 <h3 class="approach-card__title">Specific Role</h3>
+                <p class="approach-card__subtitle">Ролевой промптинг</p>
               </div>
               <div class="approach-card__face approach-card__face--back">
                 <p class="approach-card__text">
@@ -809,6 +818,7 @@
             <div class="approach-card__inner">
               <div class="approach-card__face approach-card__face--front">
                 <h3 class="approach-card__title">Zero-Shot и Few-Shot</h3>
+                <p class="approach-card__subtitle">Нулевой подход и промптинг на примерах</p>
               </div>
               <div class="approach-card__face approach-card__face--back">
                 <p class="approach-card__text">
@@ -817,8 +827,7 @@
                   менее предсказуем.<br />
                   В случае с Few-Shot задаю несколько примеров, по которым AI
                   уже будет выстраивать нужный паттерн. Это повышает точность
-                  в сложных задачах и помогает стабилизировать структуру вывода
-                  (применимо и к текстам, и к дизайну).
+                  в сложных задачах и помогает стабилизировать структуру вывода.
                 </p>
               </div>
             </div>
@@ -828,6 +837,7 @@
             <div class="approach-card__inner">
               <div class="approach-card__face approach-card__face--front">
                 <h3 class="approach-card__title">Chain of Thought</h3>
+                <p class="approach-card__subtitle">Цепочка рассуждений</p>
               </div>
               <div class="approach-card__face approach-card__face--back">
                 <p class="approach-card__text">
@@ -844,6 +854,7 @@
             <div class="approach-card__inner">
               <div class="approach-card__face approach-card__face--front">
                 <h3 class="approach-card__title">Tree of Thoughts</h3>
+                <p class="approach-card__subtitle">Дерево рассуждений</p>
               </div>
               <div class="approach-card__face approach-card__face--back">
                 <p class="approach-card__text">
@@ -861,6 +872,7 @@
             <div class="approach-card__inner">
               <div class="approach-card__face approach-card__face--front">
                 <h3 class="approach-card__title">Chain of Reasoning</h3>
+                <p class="approach-card__subtitle">Пошаговое обоснование</p>
               </div>
               <div class="approach-card__face approach-card__face--back">
                 <p class="approach-card__text">
@@ -877,6 +889,7 @@
             <div class="approach-card__inner">
               <div class="approach-card__face approach-card__face--front">
                 <h3 class="approach-card__title">Reverse Chain of Inference</h3>
+                <p class="approach-card__subtitle">Рассуждение от обратного</p>
               </div>
               <div class="approach-card__face approach-card__face--back">
                 <p class="approach-card__text">
